@@ -49,7 +49,7 @@
 
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold small text-uppercase text-danger">Klan (z Twojej bazy SQLite)</label>
+                    <label class="form-label fw-bold small text-uppercase text-danger">Klan</label>
                     <input type="text" name="clan" id="clanInput" list="clansList" class="form-control v-input fw-bold" oninput="showPreview('clan')" placeholder="Wybierz lub wpisz klan...">
                     <datalist id="clansList">
                         {% for c in clans %}<option value="{{ c.name }}">{{ c.subtitle }}</option>{% endfor %}
@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label fw-bold small text-uppercase text-danger">Typ Drapieżnika (z Twojej bazy SQLite)</label>
+                    <label class="form-label fw-bold small text-uppercase text-danger">Typ Drapieżnika</label>
                     <input type="text" name="predator" id="predInput" list="predatorsList" class="form-control v-input fw-bold" oninput="showPreview('pred')" placeholder="Wybierz lub wpisz typ drapieżnika...">
                     <datalist id="predatorsList">
                         {% for p in predators %}<option value="{{ p.name }}">{{ p.subtitle }}</option>{% endfor %}
@@ -77,8 +77,8 @@
                     <input type="text" name="desires" class="form-control v-input">
                 </div>
                 <div class="col-12">
-                    <label class="form-label fw-bold small text-uppercase">Klątwa Klanowa (uzupełni się automatycznie po wyborze klanu z bazy)</label>
-                    <textarea name="clan_bane" id="clanBaneBox" class="form-control v-input" rows="2"></textarea>
+                    <label class="form-label fw-bold small text-uppercase">Klątwa Klanowa</label>
+                    <textarea name="clan_bane" id="clanBaneBox" class="form-control v-input" rows="2" placeholder="Wypełni się automatycznie po wyborze klanu lub wpisz własną..."></textarea>
                 </div>
             </div>
 

@@ -1,13 +1,8 @@
 venv/
-.venv/
 __pycache__/
 *.py[cod]
-*$py.class
-
-.env
+*.sqlite3
 .vscode/
 .idea/
-*.log
-
-!static/5E_CharacterSheet_Fillable.pdf
-!static/Wampir_Maskarada_karta.pdf
+notatka.txt
+*.sql

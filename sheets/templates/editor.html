@@ -39,7 +39,6 @@
     {% csrf_token %}
     <input type="hidden" name="spent_hd" value="{{ char.spent_hd }}">
     
-    <!-- Pasek przycisków akcji -->
     <div class="container save-btn-container d-flex justify-content-end gap-2 mb-3" style="max-width: 1080px;">
         <button type="submit" name="action" value="save" class="btn btn-success btn-lg fw-bold shadow">💾 Zapisz Zmiany</button>
         <a href="/dnd5e/export_pdf/{{ sheet_id }}/" class="btn btn-danger btn-lg fw-bold shadow" target="_blank">📄 Pobierz PDF do druku</a>
@@ -93,7 +92,7 @@
 
         <!-- PASEK CECH FIZYCZNYCH -->
         <div class="dnd-box mb-4 bg-light py-2 px-3">
-            <div class="dnd-title">Dane Biograficzne i Cechy Wyglądu (Strona 2 PDF)</div>
+            <div class="dnd-title">Dane Biograficzne i Cechy Wyglądu</div>
             <div class="row g-2 mt-1 text-uppercase text-muted" style="font-size: 0.72rem;">
                 <div class="col-md-2 col-4">
                     <strong>Wiek (Age):</strong>
@@ -164,7 +163,6 @@
                     </div>
                 </div>
 
-                <!-- BIEGŁOŚCI I JĘZYKI -->
                 <div class="dnd-box mt-4">
                     <div class="dnd-title">Biegłości i Języki</div>
                     <textarea name="proficiencies_lang" class="textarea-dnd mt-2" placeholder="Języki, biegłości w broniach, pancerzach i narzędziach...">{{ char.proficiencies_lang }}</textarea>
@@ -207,7 +205,6 @@
                     </div>
                 </div>
 
-                <!-- KOŚCI WYTRZYMAŁOŚCI (HIT DICE) -->
                 <div class="dnd-box mb-3 py-2 bg-light">
                     <div class="dnd-title">Kości Wytrzymałości (Hit Dice)</div>
                     <div class="row text-center mt-2">
@@ -239,7 +236,7 @@
                     </div>
                 </div>
 
-                <!-- ATAKI I CZAROWANIE Z ZAKŁADKAMI (BROŃ / MAGIA OFENSYWNA / MAGIA NIEOFENSYWNA I LECZENIE) -->
+                <!-- ATAKI I CZAROWANIE -->
                 <div class="dnd-box mb-3 bg-light border-danger border-2">
                     <a class="dnd-title-btn text-danger border-danger" data-bs-toggle="collapse" href="#weaponCollapse">Ataki i Czarowanie</a>
                     <div class="collapse show mt-3" id="weaponCollapse">
@@ -257,7 +254,6 @@
                         </ul>
 
                         <div class="tab-content">
-                            <!-- ZAKŁADKA 1: BROŃ -->
                             <div class="tab-pane fade show active" id="tab-weapons">
                                 <div class="mb-2">
                                     <label class="fw-bold text-muted small">Broń Główna:</label>
@@ -275,14 +271,12 @@
                                 </div>
                             </div>
 
-                            <!-- ZAKŁADKA 2: MAGIA OFENSYWNA (DYNAMICZNIE RENDEROWANA Z JSON) -->
                             <div class="tab-pane fade" id="tab-off-spells">
                                 <div id="offensiveSpellsList">
                                     <p class="text-muted small text-center mb-0">Brak zaklęć ofensywnych w księdze.</p>
                                 </div>
                             </div>
 
-                            <!-- ZAKŁADKA 3: RESZTA CZARÓW NIEOFENSYWNYCH (LECZENIE + UŻYTKOWE) -->
                             <div class="tab-pane fade" id="tab-util-spells">
                                 <div id="utilitySpellsList">
                                     <p class="text-muted small text-center mb-0">Brak zaklęć leczących lub użytkowych w księdze.</p>
@@ -297,7 +291,6 @@
                     </div>
                 </div>
 
-                <!-- WALUTA I EKWIPUNEK -->
                 <div class="dnd-box mb-3">
                     <a class="dnd-title-btn" data-bs-toggle="collapse" href="#eqCollapse">Waluta i Ekwipunek</a>
                     <div class="collapse show mt-3" id="eqCollapse">
@@ -411,7 +404,6 @@
                 </div>
                 {% endif %}
 
-                <!-- OSOBOWOŚĆ I TŁO -->
                 <div class="dnd-box mb-3 border-primary">
                     <a class="dnd-title-btn text-primary border-primary" data-bs-toggle="collapse" href="#traitsCollapse">Osobowość (Personality, Ideals, Bonds, Flaws)</a>
                     <div class="collapse show mt-3" id="traitsCollapse">
@@ -429,7 +421,6 @@
                     </div>
                 </div>
 
-                <!-- CECHY I ZDOLNOŚCI -->
                 <div class="dnd-box mb-3 border-dark">
                     <a class="dnd-title-btn text-dark" data-bs-toggle="collapse" href="#featuresCollapse">Cechy i Zdolności (Features & Traits)</a>
                     <div class="collapse show mt-3" id="featuresCollapse">
@@ -505,7 +496,7 @@
 
         <!-- SEKCJA STRONY 2 OFICJALNEJ KARTY POSTACI -->
         <hr class="border-dark border-2 my-4">
-        <h4 class="fw-bold text-uppercase text-secondary mb-3">📜 Strona 2 Karty Postaci: Wygląd, Historia, Sojusznicy i Skarby</h4>
+        <h4 class="fw-bold text-uppercase text-secondary mb-3">📜 Wygląd, Historia, Sojusznicy i Skarby</h4>
         <div class="row">
             <div class="col-md-4">
                 <div class="dnd-box">
@@ -543,12 +534,12 @@
     </div>
 </form>
 
-<!-- OKNO MODALNE DO RZUTÓW KOŚĆMI -->
+<!-- OKNO MODALNE DO RZUTÓW -->
 <div class="modal fade" id="diceModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-dark border-3 shadow-lg">
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title fw-bold" id="diceModalLabel">Wirtualne Kości</h5>
+                <h5 class="modal-title fw-bold" id="diceModalLabel">Rzuty</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
             </div>
             <div class="modal-body" id="diceModalBody"></div>
@@ -607,7 +598,6 @@
         return mods;
     }
 
-    // --- AUTOMATYCZNE PARSOWANIE ZAKLĘĆ (OFENSYWNYCH, LECZĄCYCH I UŻYTKOWYCH) ---
     function getSpellDiceInfo(spell) {
         let info = { kind: 'utility', dice: '', type: '', bonus: 0, isAttack: false, saveStat: '' };
         let mods = getMods();
@@ -617,7 +607,6 @@
         if (spell.attack_type) info.isAttack = true;
         if (spell.dc && spell.dc.dc_type) info.saveStat = spell.dc.dc_type.name;
 
-        // 1. Zaklęcia ofensywne (SRD 2014 damage_at_slot_level / damage_at_character_level / damage_dice)
         if (spell.damage) {
             info.kind = 'offensive';
             info.type = (spell.damage.damage_type && spell.damage.damage_type.name) ? spell.damage.damage_type.name : 'Magic';
@@ -643,7 +632,6 @@
             return info;
         }
 
-        // 2. Zaklęcia leczące (np. Cure Wounds, Healing Word)
         if (spell.heal_at_slot_level) {
             info.kind = 'healing';
             let slotKeys = Object.keys(spell.heal_at_slot_level).sort((a,b) => parseInt(a) - parseInt(b));
@@ -654,7 +642,6 @@
             return info;
         }
 
-        // 3. Reszta zaklęć nieofensywnych (wykrywanie leczenia lub kości w opisie, np. Guidance 1d4)
         let healRegex = descText.match(/regains? (?:a number of )?hit points equal to (\d+d\d+)/i);
         if (healRegex) {
             info.kind = 'healing';
@@ -803,7 +790,7 @@
             document.getElementById('mainWeaponStats').innerHTML = `
                 <span class="fs-6">Atak: <strong class="text-primary">k20 ${formatMod(mw.atk)}</strong></span> | 
                 <span class="fs-6">Dmg: <strong class="text-danger">${mw.dice} ${formatMod(mw.dmg)}</strong> <small class="text-muted">(${mw.type})</small></span>
-                <div class="mt-2"><button type="button" class="btn btn-sm btn-danger fw-bold shadow w-100" onclick="rollAttack('${mw.name}', ${mw.atk}, '${mw.dice}', ${mw.dmg}, '${mw.type}')">⚔️ Wirtualny Atak (K20)</button></div>
+                <div class="mt-2"><button type="button" class="btn btn-sm btn-danger fw-bold shadow w-100" onclick="rollAttack('${mw.name}', ${mw.atk}, '${mw.dice}', ${mw.dmg}, '${mw.type}')">⚔️ Rzut na Atak (K20)</button></div>
             `;
         } else { document.getElementById('mainWeaponStats').innerHTML = "<span class='text-muted'>Atak bez broni (1 + STR)</span>"; }
 
@@ -812,7 +799,7 @@
             document.getElementById('offWeaponStats').innerHTML = `
                 <span class="fs-6">Atak: <strong class="text-primary">k20 ${formatMod(ow.atk)}</strong></span> | 
                 <span class="fs-6">Dmg: <strong class="text-danger">${ow.dice} ${formatMod(ow.dmg)}</strong> <small class="text-muted">(${ow.type})</small></span>
-                <div class="mt-2"><button type="button" class="btn btn-sm btn-warning text-dark fw-bold shadow w-100" onclick="rollAttack('${ow.name} (Druga ręka)', ${ow.atk}, '${ow.dice}', ${ow.dmg}, '${ow.type}')">⚔️ Wirtualny Atak (K20)</button></div>
+                <div class="mt-2"><button type="button" class="btn btn-sm btn-warning text-dark fw-bold shadow w-100" onclick="rollAttack('${ow.name} (Druga ręka)', ${ow.atk}, '${ow.dice}', ${ow.dmg}, '${ow.type}')">⚔️ Rzut na Atak (K20)</button></div>
             `;
         } else { document.getElementById('offWeaponStats').innerHTML = "<span class='text-muted'>-</span>"; }
 

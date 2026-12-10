@@ -1,21 +1,13 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Panel Postaci - RPG Manager</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #e9ecef; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    </style>
-</head>
-<body class="py-5">
+{% extends "base.html" %}
+{% block title %}Panel Postaci - RPG Manager{% endblock %}
+
+{% block content %}
 <div class="container w-75">
     <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-dark pb-3">
         <h1 class="fw-bold mb-0">📚 Twoje Karty Postaci</h1>
         <a href="/" class="btn btn-dark fw-bold">◀ Wybór Systemu</a>
     </div>
 
-    <!-- SEKCJA D&D 5e -->
     <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
         <h3 class="fw-bold text-primary mb-0">🐉 Dungeons & Dragons 5e</h3>
         <div class="d-flex gap-2">
@@ -48,10 +40,12 @@
         {% endfor %}
     </div>
 
-    <!-- SEKCJA WAMPIR V5 -->
     <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
         <h3 class="fw-bold text-danger mb-0">🩸 Wampir: Maskarada V5</h3>
-        <a href="/vampire/create/" class="btn btn-danger btn-sm fw-bold">+ Nowy Wampir</a>
+        <div class="d-flex gap-2">
+            <a href="/vampire/wizard/1/" class="btn btn-danger btn-sm fw-bold">🩸 Kreator Wampira</a>
+            <a href="/vampire/create/" class="btn btn-outline-danger btn-sm fw-bold">+ Pusta Karta</a>
+        </div>
     </div>
     <div class="row g-3">
         {% for s in vampire_sheets %}
@@ -78,5 +72,4 @@
         {% endfor %}
     </div>
 </div>
-</body>
-</html>
+{% endblock %}

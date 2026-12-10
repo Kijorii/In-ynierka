@@ -42,7 +42,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <a href="/dashboard/" class="btn btn-outline-light btn-sm fw-bold">◀ Lista Postaci</a>
         <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-info btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#compendiumRefModal">📖 Baza Wiedzy (Opisy)</button>
+            <button type="button" class="btn btn-outline-info btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#compendiumRefModal">📖 Kompendium (Opisy)</button>
             <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="document.getElementById('vampForm').submit()">🩸 ZAPISZ KARTĘ</button>
             <a href="/vampire/export_pdf/{{ sheet.id }}/" class="btn btn-warning btn-sm fw-bold text-dark" target="_blank">📄 Pobierz PDF do druku</a>
         </div>
@@ -61,7 +61,7 @@
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-skills" type="button">2. Umiejętności</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dyscypliny" type="button">3. Dyscypliny i Moce</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-strona2" type="button">4. Atuty, Krew i Historia</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dice" type="button">🎲 Kości V5</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dice" type="button">🎲 Rzuty</button></li>
         </ul>
 
         <div class="tab-content">
@@ -71,11 +71,11 @@
                 <div class="row g-2 mb-4">
                     <div class="col-md-4"><div class="section-label">Imię</div><input type="text" name="text_Imię" class="v-input fw-bold" value="{{ sheet.name }}"></div>
                     <div class="col-md-4"><div class="section-label">Koncepcja</div><input type="text" name="text_Koncepcja" class="v-input" value="{{ sheet.concept }}"></div>
-                    <div class="col-md-4"><div class="section-label">Drapieżnik</div><input type="text" name="text_Drapieżnik" list="predatorOptions" class="v-input" value="{{ sheet.predator }}" placeholder="Wybierz z bazy lub wpisz..."></div>
+                    <div class="col-md-4"><div class="section-label">Drapieżnik</div><input type="text" name="text_Drapieżnik" list="predatorOptions" class="v-input" value="{{ sheet.predator }}" placeholder="Wybierz lub wpisz typ drapieżnika..."></div>
                     
                     <div class="col-md-4"><div class="section-label">Kronika</div><input type="text" name="text_Kronika" class="v-input" value="{{ sheet.chronicle }}"></div>
                     <div class="col-md-4"><div class="section-label">Ambicje</div><input type="text" name="text_Ambicje" class="v-input" value="{{ sheet.ambitions }}"></div>
-                    <div class="col-md-4"><div class="section-label">Klan</div><input type="text" name="text_Klan" list="clanOptions" class="v-input" value="{{ sheet.clan }}" placeholder="Wybierz z bazy lub wpisz..."></div>
+                    <div class="col-md-4"><div class="section-label">Klan</div><input type="text" name="text_Klan" list="clanOptions" class="v-input" value="{{ sheet.clan }}" placeholder="Wybierz lub wpisz klan..."></div>
                     
                     <div class="col-md-4"><div class="section-label">Stwórca</div><input type="text" name="text_Stwórca" class="v-input" value="{{ sheet.sire }}"></div>
                     <div class="col-md-4"><div class="section-label">Pragnienia</div><input type="text" name="text_Pragnienia" class="v-input" value="{{ sheet.desires }}"></div>
@@ -305,9 +305,9 @@
                 </div>
             </div>
 
-            <!-- ZAKŁADKA 5: KOŚCI V5 -->
+            <!-- ZAKŁADKA 5: RZUTY -->
             <div class="tab-pane fade text-center" id="tab-dice">
-                <h3 class="text-danger fw-bold mt-3 mb-4">WIRTUALNY RZUTNIK (V5)</h3>
+                <h3 class="text-danger fw-bold mt-3 mb-4">RZUTY (V5)</h3>
                 <div class="row justify-content-center mb-4">
                     <div class="col-md-5 bg-dark p-4 rounded border border-danger">
                         <label class="text-uppercase text-secondary small">Wielkość Puli (Zwykłe + Głód):</label>
@@ -318,7 +318,7 @@
                         </div>
                     </div>
                 </div>
-                <button type="button" class="btn btn-danger btn-lg w-50 fw-bold py-3 fs-4 shadow" onclick="rollVampire()">🩸 RZUĆ KOŚĆMI</button>
+                <button type="button" class="btn btn-danger btn-lg w-50 fw-bold py-3 fs-4 shadow" onclick="rollVampire()">🩸 WYKONAJ RZUT</button>
                 <div id="vampireDiceResultArea" class="mt-5 p-4 border border-secondary rounded" style="display: none; background-color: #1a1a1a;">
                     <div id="vampireDiceContainer" class="mb-4"></div>
                     <h2 id="vampireSuccesses" class="fw-bold text-white mb-2"></h2>
@@ -329,12 +329,12 @@
     </form>
 </div>
 
-<!-- MODAL PODGLĄDU OPISÓW Z BAZY SQLITE (/admin/) -->
+<!-- MODAL PODGLĄDU OPISÓW Z KOMPENDIUM -->
 <div class="modal fade" id="compendiumRefModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content bg-dark text-light border-danger" style="font-family: sans-serif;">
             <div class="modal-header border-secondary">
-                <h5 class="modal-title text-danger fw-bold">📖 Baza Wiedzy Wampir V5 (Opisy z podręcznika)</h5>
+                <h5 class="modal-title text-danger fw-bold">📖 Kompendium Wampir V5 (Opisy z podręcznika)</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -345,7 +345,7 @@
                     <div class="small text-warning mt-1">{{ c.mechanics }}</div>
                     <div class="small text-light mt-1">{{ c.description }}</div>
                 </div>
-                {% empty %}<p class="small text-muted">Brak wpisów (dodaj je w panelu /admin/).</p>{% endfor %}
+                {% empty %}<p class="small text-muted">Brak wpisów.</p>{% endfor %}
 
                 <h6 class="text-danger fw-bold border-bottom border-secondary pb-1 mt-3">Typy Drapieżników</h6>
                 {% for p in compendium.predators %}

@@ -10,12 +10,11 @@
         
         <!-- FORMULARZ DODAWANIA -->
         <div style="background: var(--body-bg, #fff); border: 1px solid var(--hairline-color, #ccc); border-radius: 8px; padding: 20px;">
-            <h2 style="margin-top: 0;">Dodaj nowy element do bazy SQLite</h2>
+            <h2 style="margin-top: 0;">Dodaj nowy element do Kompendium</h2>
 
             <form method="POST">
                 {% csrf_token %}
 
-                <!-- WYBÓR SYSTEMU -->
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; font-weight: bold; margin-bottom: 6px;">1. Wybierz System RPG:</label>
                     <select name="system" id="systemSelect" onchange="onSystemChange()" style="width: 100%; padding: 8px; font-size: 14px; font-weight: bold;">
@@ -24,41 +23,36 @@
                     </select>
                 </div>
 
-                <!-- WYBÓR KATEGORII -->
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; font-weight: bold; margin-bottom: 6px;">2. Wybierz Kategorię:</label>
                     <select name="category" id="categorySelect" onchange="updateFieldHints()" style="width: 100%; padding: 8px; font-size: 14px;">
                     </select>
                 </div>
 
-                <!-- NAZWA -->
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; font-weight: bold; margin-bottom: 6px;" id="lblName">3. Nazwa *</label>
                     <input type="text" name="name" id="inpName" required autofocus style="width: 100%; padding: 8px; box-sizing: border-box;">
                 </div>
 
-                <!-- PARAMETR GŁÓWNY / PODTYTUŁ -->
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; font-weight: bold; margin-bottom: 6px;" id="lblSubtitle">4. Podtytuł / Parametr</label>
                     <input type="text" name="subtitle" id="inpSubtitle" style="width: 100%; padding: 8px; box-sizing: border-box;">
                     <small id="hintSubtitle" style="color: #666; display: block; margin-top: 4px;"></small>
                 </div>
 
-                <!-- MECHANIKA -->
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; font-weight: bold; margin-bottom: 6px;" id="lblMechanics">5. Mechanika / Statystyki</label>
                     <textarea name="mechanics" id="inpMechanics" rows="3" style="width: 100%; padding: 8px; box-sizing: border-box;"></textarea>
                     <small id="hintMechanics" style="color: #666; display: block; margin-top: 4px;"></small>
                 </div>
 
-                <!-- OPIS -->
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-weight: bold; margin-bottom: 6px;">6. Opis fabularny i szczegóły (opcjonalnie)</label>
-                    <textarea name="description" id="inpDescription" rows="5" placeholder="Przepisz treść opisu z podręcznika lub PDF..." style="width: 100%; padding: 8px; box-sizing: border-box;"></textarea>
+                    <textarea name="description" id="inpDescription" rows="5" placeholder="Przepisz treść opisu z podręcznika..." style="width: 100%; padding: 8px; box-sizing: border-box;"></textarea>
                 </div>
 
                 <button type="submit" class="default" style="width: 100%; padding: 12px; font-size: 15px; font-weight: bold; cursor: pointer;">
-                    💾 Zapisz element w bazie SQLite
+                    💾 Zapisz w Kompendium
                 </button>
             </form>
         </div>
@@ -73,7 +67,7 @@
                     <a href="/admin/sheets/vampirecompendiumentry/{{ item.id }}/change/" style="margin-left: 6px; font-size: 12px;">[Edytuj]</a>
                 </li>
                 {% empty %}
-                <li style="color: #888;">Brak wpisów w bazie Wampira.</li>
+                <li style="color: #888;">Brak wpisów dla Wampira V5.</li>
                 {% endfor %}
             </ul>
             <a href="/admin/sheets/vampirecompendiumentry/" class="button">Zobacz wszystkie wpisy Wampira ➔</a>
@@ -88,7 +82,7 @@
                     <a href="/admin/sheets/dndcompendiumentry/{{ item.id }}/change/" style="margin-left: 6px; font-size: 12px;">[Edytuj]</a>
                 </li>
                 {% empty %}
-                <li style="color: #888;">Brak wpisów w bazie D&D 5e.</li>
+                <li style="color: #888;">Brak wpisów dla D&D 5e.</li>
                 {% endfor %}
             </ul>
             <a href="/admin/sheets/dndcompendiumentry/" class="button">Zobacz wszystkie wpisy D&D 5e ➔</a>
