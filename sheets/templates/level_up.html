@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Awans na wyższy poziom!</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-white py-5">
+
+<div class="container w-75">
+    <div class="text-center mb-5">
+        <h1 class="display-4 text-warning fw-bold">Gratulacje, {{ char_name }}!</h1>
+        <h3>Osiągnąłeś {{ new_level }} poziom jako {{ char_class }}.</h3>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        {% if needs_subclass %}
+        <div class="card bg-secondary text-white shadow-lg mb-4 border-info border-2">
+            <div class="card-header bg-info text-dark fw-bold fs-5">Wybór Ścieżki / Archetypu</div>
+            <div class="card-body">
+                <p>Osiągnąłeś poziom, na którym Twoja klasa wybiera specjalizację. Zadecyduje to o Twoich przyszłych mocach!</p>
+                <select name="subclass" class="form-select form-select-lg fw-bold text-center" required>
+                    <option value="">-- Zaznacz podklasę --</option>
+                    {% for opt in subclass_options %}
+                        <option value="{{ opt }}">{{ opt }}</option>
+                    {% empty %}
+                        <option value="Archetyp Standardowy">Archetyp Standardowy</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if is_asi_level %}
+        <div class="card bg-secondary text-white shadow-lg mb-4 border-warning border-3">
+            <div class="card-header bg-warning text-dark fw-bold fs-4">🌟 Zwiększenie Statystyk (ASI) lub Atut</div>
+            <div class="card-body">
+                <p class="fs-5">Osiągnąłeś nowy pułap! Zdecyduj o rozwoju swojej postaci. Wybierasz <strong>+2 punkty do rozdania w statystyki</strong>, czy wolisz wybrać <strong>Atut (Feat)</strong> z listy?</p>
+                
+                <div class="d-flex justify-content-center gap-4 mb-4 mt-4">
+                    <div class="form-check border border-light rounded p-3">
+                        <input class="form-check-input fs-4" type="radio" name="asi_choice" id="asiStats" value="stats" checked onchange="toggleAsi()">
+                        <label class="form-check-label fs-5 fw-bold ms-2" for="asiStats">💪 Zwiększ Statystyki (+2)</label>
+                    </div>
+                    <div class="form-check border border-light rounded p-3">
+                        <input class="form-check-input fs-4" type="radio" name="asi_choice" id="asiFeat" value="feat" onchange="toggleAsi()">
+                        <label class="form-check-label fs-5 fw-bold ms-2" for="asiFeat">📜 Wybierz Atut (Feat)</label>
+                    </div>
+                </div>
+
+                <div id="statsSection" class="bg-dark p-3 rounded text-center">
+                    <p class="text-warning">Możesz zwiększyć jedną statystykę o 2 lub dwie statystyki o 1.</p>
+                    <div class="row justify-content-center">
+                        <div class="col-5">
+                            <label class="fw-bold">Pierwszy Punkt (+1):</label>
+                            <select name="asi_stat1" class="form-select fw-bold text-center">
+                                <option value="Siła">Siła</option><option value="Zręczność">Zręczność</option>
+                                <option value="Kondycja">Kondycja</option><option value="Inteligencja">Inteligencja</option>
+                                <option value="Mądrość">Mądrość</option><option value="Charyzma">Charyzma</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="fw-bold">Drugi Punkt (+1):</label>
+                            <select name="asi_stat2" class="form-select fw-bold text-center">
+                                <option value="Siła">Siła</option><option value="Zręczność">Zręczność</option>
+                                <option value="Kondycja">Kondycja</option><option value="Inteligencja">Inteligencja</option>
+                                <option value="Mądrość">Mądrość</option><option value="Charyzma">Charyzma</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="small text-info mt-3">PRO TIP: Jeśli zwiększysz tutaj Kondycję, system doliczy wstecznie dodatkowe HP za każdy poprzedni poziom!</p>
+                </div>
+
+                <div id="featSection" class="bg-dark p-3 rounded" style="display: none;">
+                    <label class="fw-bold fs-5 text-warning mb-2">Dostępne Atuty SRD:</label>
+                    <select name="chosen_feat" id="featSelect" class="form-select form-select-lg fw-bold" onchange="updateFeatDesc()">
+                        {% for f in feats_list %}
+                            <option value="{{ f.name }}" data-desc="{{ f.desc }}">{{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="alert alert-light text-dark mt-3 fw-bold" id="featDescDisplay">Wybierz atut z listy.</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card bg-secondary text-white shadow-lg h-100">
+                    <div class="card-header bg-danger fw-bold fs-5">Wzmocnienie Zdrowia (HP)</div>
+                    <div class="card-body">
+                        <p>Twoja kość zdrowia to <strong>d{{ hd_val }}</strong>, a modyfikator Kondycji wynosi <strong>{% if con_mod > 0 %}+{{ con_mod }}{% else %}{{ con_mod }}{% endif %}</strong>.</p>
+                        
+                        <div class="form-check mt-4 border border-light rounded p-3 mb-3">
+                            <input class="form-check-input fs-5" type="radio" name="hp_choice" id="hpAvg" value="avg" checked>
+                            <label class="form-check-label fs-5 fw-bold ms-2" for="hpAvg">
+                                Weź Pewną Średnią (+{{ avg_hp }} HP)
+                            </label>
+                        </div>
+                        <div class="form-check border border-light rounded p-3">
+                            <input class="form-check-input fs-5" type="radio" name="hp_choice" id="hpRoll" value="roll">
+                            <label class="form-check-label fs-5 fw-bold ms-2" for="hpRoll">
+                                Rzuć Kostką (1d{{ hd_val }} + {{ con_mod }})
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if spells_grouped %}
+            <div class="col-md-6 mb-4">
+                <div class="card bg-secondary text-white shadow-lg h-100">
+                    <div class="card-header bg-info text-dark fw-bold fs-5">Księga Zaklęć (Pogrupowane)</div>
+                    <div class="card-body p-0">
+                        <div class="p-3 bg-dark border-bottom border-info text-center">
+                            <h5 class="text-warning mb-0">Limit znanych czarów (Poziom 1+): <span class="badge bg-warning text-dark fs-5">{{ allowed_spells }}</span></h5>
+                        </div>
+                        <div style="max-height: 280px; overflow-y: auto;" class="bg-light text-dark p-2">
+                            {% for lvl, spells in spells_grouped.items %}
+                            <div class="card mb-2 border-secondary">
+                                <div class="card-header bg-dark text-white fw-bold py-1">
+                                    {% if lvl == 0 %}Sztuczki (Poziom 0){% else %}Czary Poziomu {{ lvl }}{% endif %}
+                                </div>
+                                <div class="card-body p-1">
+                                    {% for spell in spells %}
+                                    <div class="form-check border-bottom py-1 border-secondary">
+                                        <input class="form-check-input {% if lvl > 0 %}cb-spell-leveled{% endif %}" type="checkbox" name="spells" value="{{ spell.name }}" id="s_{{ spell.name|slugify }}" {% if spell.is_known %}checked{% endif %}>
+                                        <label class="form-check-label fw-bold text-dark" style="cursor: pointer;" for="s_{{ spell.name|slugify }}">{{ spell.name }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="/editor/{{ char_name.id }}/" class="btn btn-outline-light btn-lg fw-bold me-3">Anuluj</a>
+            <button type="submit" class="btn btn-success btn-lg fw-bold fs-3 text-uppercase px-5 rounded-pill shadow">Zatwierdź Awans!</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Logika wyświetlania ASI/Feat
+    function toggleAsi() {
+        const isStats = document.getElementById('asiStats').checked;
+        document.getElementById('statsSection').style.display = isStats ? 'block' : 'none';
+        document.getElementById('featSection').style.display = isStats ? 'none' : 'block';
+    }
+
+    // Podpowiadanie opisów Atutów
+    function updateFeatDesc() {
+        const select = document.getElementById('featSelect');
+        const selectedOption = select.options[select.selectedIndex];
+        document.getElementById('featDescDisplay').innerText = selectedOption.getAttribute('data-desc');
+    }
+    
+    // Inicjalizacja dla atutów
+    if(document.getElementById('featSelect')) updateFeatDesc();
+
+    // Pilnowanie limitu czarów
+    const limitSpells = parseInt("{{ allowed_spells }}") || 0;
+    if (limitSpells > 0) {
+        const checkboxes = document.querySelectorAll('.cb-spell-leveled');
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', function() {
+                if (document.querySelectorAll('.cb-spell-leveled:checked').length > limitSpells) {
+                    this.checked = false;
+                    alert("Zgodnie z zasadami klasy, możesz znać lub mieć przygotowanych maksymalnie " + limitSpells + " czarów wyższych poziomów!");
+                }
+            });
+        });
+    }
+</script>
+</body>
+</html>

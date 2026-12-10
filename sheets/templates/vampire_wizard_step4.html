@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreator Wampira V5 - Krok 4: Dyscypliny i Atuty</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .w-card { max-width: 1000px; margin: auto; background: #1e1e1e; border: 1px solid #8b0000; border-radius: 10px; padding: 25px; }
+        .v-input { background: #141414; border: 1px solid #444; color: #fff; font-size: 0.85rem; }
+    </style>
+</head>
+<body class="py-4">
+
+<datalist id="discList">{% for d in disciplines %}<option value="{{ d.name }}">{{ d.subtitle }}</option>{% endfor %}</datalist>
+<datalist id="powList">{% for p in powers %}<option value="{{ p.name }}">{{ p.subtitle }}</option>{% endfor %}</datalist>
+<datalist id="traitList">{% for t in traits %}<option value="{{ t.name }}">{{ t.get_category_display }} • {{ t.subtitle }}</option>{% endfor %}</datalist>
+
+<div class="container">
+    <div class="w-card">
+        <div class="d-flex justify-content-between align-items-center border-bottom border-danger pb-3 mb-4">
+            <div>
+                <span class="badge bg-danger">KROK 4 Z 4</span>
+                <h2 class="fw-bold text-danger mb-0">Dyscypliny, Atuty, Wady i Tło</h2>
+            </div>
+            <a href="/vampire/wizard/3/" class="btn btn-outline-light btn-sm">◀ Wstecz</a>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <h5 class="text-danger fw-bold mb-3">1. Dyscypliny i Moce Startowe</h5>
+            <div class="row g-3 mb-4">
+                {% for i in "0123"|make_list %}
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark rounded border border-secondary">
+                        <div class="d-flex gap-2 mb-2">
+                            <input type="text" name="disc_name_{{ i }}" list="discList" class="form-control v-input fw-bold text-danger" placeholder="Dyscyplina...">
+                            <select name="disc_lvl_{{ i }}" class="form-select v-input w-auto"><option value="0">0</option><option value="1">1 •</option><option value="2">2 ••</option><option value="3">3 •••</option></select>
+                        </div>
+                        <input type="text" name="disc_pow1_{{ i }}" list="powList" class="form-control form-control-sm v-input mb-1" placeholder="Moc poziomu 1...">
+                        <input type="text" name="disc_pow2_{{ i }}" list="powList" class="form-control form-control-sm v-input" placeholder="Moc poziomu 2 (opcjonalnie)...">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h5 class="text-danger fw-bold mb-3">2. Atuty, Przewagi i Wady (z bonusu Drapieżnika i wydanych kropek)</h5>
+            <div class="row g-2 mb-4">
+                {% for i in "012345"|make_list %}
+                <div class="col-md-6">
+                    <div class="d-flex gap-2">
+                        <input type="text" name="mf_name_{{ i }}" list="traitList" class="form-control v-input" placeholder="Atut / Wada / Loresheet...">
+                        <select name="mf_lvl_{{ i }}" class="form-select v-input w-auto"><option value="0">0</option><option value="1">1 •</option><option value="2">2 ••</option><option value="3">3 •••</option><option value="4">4 ••••</option><option value="5">5 •••••</option></select>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h5 class="text-danger fw-bold mb-3">3. Założenia Kroniki, Probierze i Historia</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Założenia Kroniki</label>
+                    <textarea name="chronicle_tenets" class="form-control v-input" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Probierze i Przekonania</label>
+                    <textarea name="touchstones" class="form-control v-input" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Wygląd Wampira</label>
+                    <textarea name="appearance" class="form-control v-input" rows="3"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Historia Postaci</label>
+                    <textarea name="history" class="form-control v-input" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="text-end border-top border-secondary pt-3">
+                <button type="submit" class="btn btn-danger btn-lg fw-bold px-5 shadow">🩸 Zakończ i Otwórz Kartę Postaci</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

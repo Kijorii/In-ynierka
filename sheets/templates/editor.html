@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ char.name }} - Karta Postaci</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #e9ecef; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .dnd-sheet { background-color: #fff; border: 2px solid #333; box-shadow: 0 0 15px rgba(0,0,0,0.2); max-width: 1080px; margin: auto; padding: 20px; }
+        .dnd-box { border: 2px solid #444; border-radius: 8px; padding: 15px 10px 10px 10px; background-color: #fff; margin-bottom: 15px; position: relative; transition: all 0.3s ease; }
+        .dnd-title-btn, .dnd-title { font-weight: bold; text-align: center; text-transform: uppercase; font-size: 0.78rem; color: #555; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 10px; border-radius: 10px; transition: all 0.3s ease; white-space: nowrap; }
+        .dnd-title-btn { border: 1px solid #ccc; cursor: pointer; text-decoration: none; }
+        .dnd-title-btn:hover { background: #f8f9fa; color: #000; }
+        .header-box { border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 20px; }
+        
+        .stat-box { border: 2px solid #333; border-radius: 10px; text-align: center; width: 80px; margin: 0 auto 20px auto; padding-top: 5px; position: relative; }
+        .stat-name { font-size: 0.7rem; font-weight: bold; text-transform: uppercase; }
+        .stat-mod { font-size: 1.8rem; font-weight: bold; margin: 5px 0; }
+        .stat-score-input { border: 2px solid #333; border-radius: 50%; width: 40px; height: 40px; margin: 0 auto; position: absolute; bottom: -20px; left: 18px; background: #fff; text-align: center; font-weight: bold; font-size: 1.1rem; }
+        
+        .shield-box { border: 2px solid #333; border-radius: 15px 15px 50% 50%; text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 2rem; }
+        .oval-box { border: 2px solid #333; border-radius: 20px; text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .textarea-dnd { width: 100%; min-height: 85px; border: 1px solid #ced4da; border-radius: 4px; padding: 6px; resize: vertical; font-size: 0.85rem; }
+        .textarea-dnd:focus { outline: none; border-color: #212529; }
+        
+        .save-btn-container { position: sticky; top: 10px; z-index: 1000; text-align: right; margin-bottom: -40px; }
+        .blink { animation: blink-animation 1s steps(5, start) infinite; }
+        @keyframes blink-animation { to { visibility: hidden; } }
+    </style>
+</head>
+<body class="py-4">
+
+<div class="container mb-3 d-flex justify-content-between" style="max-width: 1080px;">
+    <a href="/dnd5e/" class="btn btn-dark fw-bold">< Centrum D&D 5e</a>
+    <a href="/dashboard/" class="btn btn-primary fw-bold">Wróć do Panelu Postaci</a>
+</div>
+
+<form method="POST" id="characterForm">
+    {% csrf_token %}
+    <input type="hidden" name="spent_hd" value="{{ char.spent_hd }}">
+    
+    <!-- Pasek przycisków akcji -->
+    <div class="container save-btn-container d-flex justify-content-end gap-2 mb-3" style="max-width: 1080px;">
+        <button type="submit" name="action" value="save" class="btn btn-success btn-lg fw-bold shadow">💾 Zapisz Zmiany</button>
+        <a href="/dnd5e/export_pdf/{{ sheet_id }}/" class="btn btn-danger btn-lg fw-bold shadow" target="_blank">📄 Pobierz PDF do druku</a>
+    </div>
+
+    <div class="container dnd-sheet mt-4">
+        
+        {% if char.can_level_up %}
+        <div class="alert alert-warning text-center border-warning border-3 shadow-sm mb-4">
+            <h4 class="fw-bold text-dark mb-3">Postać osiągnęła wystarczającą ilość Doświadczenia!</h4>
+            <a href="/dnd5e/level_up/{{ sheet_id }}/" class="btn btn-warning btn-lg fw-bold text-uppercase px-5 rounded-pill shadow-sm">Awansuj na {{ char.level|add:1 }} poziom</a>
+        </div>
+        {% endif %}
+        
+        <!-- NAGŁÓWEK STRONY 1 -->
+        <div class="row header-box mb-3">
+            <div class="col-md-4 d-flex align-items-end">
+                <h1 class="display-6 border-bottom border-dark w-100 pb-1 mb-0">{{ char.name }}</h1>
+            </div>
+            <div class="col-md-8">
+                <div class="row text-uppercase text-muted" style="font-size: 0.78rem;">
+                    <div class="col-4 border-bottom border-secondary mb-2 pb-1">
+                        <strong>Klasa i Poziom:</strong><br>
+                        <span class="text-dark fw-bold fs-6">{{ char.class }} {% if char.subclass %}({{ char.subclass }}){% endif %} {{ char.level }}</span>
+                    </div>
+                    <div class="col-4 border-bottom border-secondary mb-2 pb-1">
+                        <strong>Pochodzenie:</strong><br>
+                        <span class="text-dark fw-bold">{{ char.background }}</span>
+                    </div>
+                    <div class="col-4 border-bottom border-secondary mb-2 pb-1">
+                        <strong>Punkty Doświadczenia:</strong><br>
+                        <div class="d-flex align-items-center">
+                            <input type="number" name="exp" class="form-control form-control-sm w-50 me-1 fw-bold border-dark text-center" value="{{ char.exp }}"> <span class="fw-bold text-dark">/ {{ char.next_exp }}</span>
+                        </div>
+                    </div>
+                    <div class="col-4 border-bottom border-secondary pb-1">
+                        <strong>Rasa:</strong><br>
+                        <span class="text-dark fw-bold">{{ char.race }}</span>
+                    </div>
+                    <div class="col-4 border-bottom border-secondary pb-1">
+                        <strong>Charakter (Alignment):</strong><br>
+                        <input type="text" name="alignment" class="form-control form-control-sm border-dark fw-bold text-dark py-0" value="{{ char.alignment }}">
+                    </div>
+                    <div class="col-4 border-bottom border-secondary pb-1">
+                        <strong>Gracz:</strong><br>
+                        <span class="text-dark fw-bold">{{ request.user.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PASEK CECH FIZYCZNYCH -->
+        <div class="dnd-box mb-4 bg-light py-2 px-3">
+            <div class="dnd-title">Dane Biograficzne i Cechy Wyglądu (Strona 2 PDF)</div>
+            <div class="row g-2 mt-1 text-uppercase text-muted" style="font-size: 0.72rem;">
+                <div class="col-md-2 col-4">
+                    <strong>Wiek (Age):</strong>
+                    <input type="text" name="age" class="form-control form-control-sm border-secondary fw-bold text-dark" value="{{ char.age }}">
+                </div>
+                <div class="col-md-2 col-4">
+                    <strong>Wzrost (Height):</strong>
+                    <input type="text" name="height" class="form-control form-control-sm border-secondary fw-bold text-dark" value="{{ char.height }}">
+                </div>
+                <div class="col-md-2 col-4">
+                    <strong>Waga (Weight):</strong>
+                    <input type="text" name="weight" class="form-control form-control-sm border-secondary fw-bold text-dark" value="{{ char.weight }}">
+                </div>
+                <div class="col-md-2 col-4">
+                    <strong>Oczy (Eyes):</strong>
+                    <input type="text" name="eyes" class="form-control form-control-sm border-secondary fw-bold text-dark" value="{{ char.eyes }}">
+                </div>
+                <div class="col-md-2 col-4">
+                    <strong>Skóra (Skin):</strong>
+                    <input type="text" name="skin" class="form-control form-control-sm border-secondary fw-bold text-dark" value="{{ char.skin }}">
+                </div>
+                <div class="col-md-2 col-4">
+                    <strong>Włosy (Hair):</strong>
+                    <input type="text" name="hair" class="form-control form-control-sm border-secondary fw-bold text-dark" value="{{ char.hair }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- KOLUMNA 1: Atrybuty, Umiejętności, Biegłości i Języki -->
+            <div class="col-md-3">
+                <div class="row">
+                    <div class="col-5">
+                        <div class="stat-box"><div class="stat-name">Siła</div><div class="stat-mod" id="mod_str">{{ char.str_mod }}</div>
+                            <input type="number" name="str" id="inp_str" class="stat-score-input stat-calc" value="{{ char.str }}" min="1" max="30">
+                        </div>
+                        <div class="stat-box mt-4"><div class="stat-name">Zręczność</div><div class="stat-mod" id="mod_dex">{{ char.dex_mod }}</div>
+                            <input type="number" name="dex" id="inp_dex" class="stat-score-input stat-calc" value="{{ char.dex }}" min="1" max="30">
+                        </div>
+                        <div class="stat-box mt-4"><div class="stat-name">Kondycja</div><div class="stat-mod" id="mod_con">{{ char.con_mod }}</div>
+                            <input type="number" name="con" id="inp_con" class="stat-score-input stat-calc" value="{{ char.con }}" min="1" max="30">
+                        </div>
+                        <div class="stat-box mt-4"><div class="stat-name">Inteligencja</div><div class="stat-mod" id="mod_int">{{ char.int_mod }}</div>
+                            <input type="number" name="int" id="inp_int" class="stat-score-input stat-calc" value="{{ char.int }}" min="1" max="30">
+                        </div>
+                        <div class="stat-box mt-4"><div class="stat-name">Mądrość</div><div class="stat-mod" id="mod_wis">{{ char.wis_mod }}</div>
+                            <input type="number" name="wis" id="inp_wis" class="stat-score-input stat-calc" value="{{ char.wis }}" min="1" max="30">
+                        </div>
+                        <div class="stat-box mt-4"><div class="stat-name">Charyzma</div><div class="stat-mod" id="mod_cha">{{ char.cha_mod }}</div>
+                            <input type="number" name="cha" id="inp_cha" class="stat-score-input stat-calc" value="{{ char.cha }}" min="1" max="30">
+                        </div>
+                    </div>
+                    <div class="col-7 pe-0">
+                        <div class="dnd-box h-100">
+                            <div class="dnd-title">Umiejętności</div>
+                            <ul class="list-unstyled mb-0 mt-2" style="font-size: 0.72rem;">
+                                {% for skill in char.skills_list %}
+                                <li class="border-bottom py-1 d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <input type="checkbox" name="skills" value="{{ skill.id }}" class="skill-cb me-1" data-stat="{{ skill.stat }}" onchange="updateCalculations()" {% if skill.is_checked %}checked{% endif %}> 
+                                        {{ skill.name }} <small class="text-muted">({{ skill.stat_upper }})</small>
+                                    </span>
+                                    <span class="fw-bold fs-6 skill-val" id="skill_{{ skill.id }}">0</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BIEGŁOŚCI I JĘZYKI -->
+                <div class="dnd-box mt-4">
+                    <div class="dnd-title">Biegłości i Języki</div>
+                    <textarea name="proficiencies_lang" class="textarea-dnd mt-2" placeholder="Języki, biegłości w broniach, pancerzach i narzędziach...">{{ char.proficiencies_lang }}</textarea>
+                </div>
+            </div>
+
+            <!-- KOLUMNA 2: Życie, Kości Wytrzymałości, Pancerz, Ataki i Czarowanie, Waluta i Ekwipunek -->
+            <div class="col-md-5">
+                
+                <div class="dnd-box mb-3 border-danger border-2 pb-2" id="hpBox">
+                    <div class="dnd-title text-danger" id="hpBoxTitle">Punkty Życia (HP)</div>
+                    <div class="row text-center mt-2 fw-bold">
+                        <div class="col-12 mb-2 fs-5" id="maxHpLabel">Maksymalne PŻ: <span class="text-success" id="maxHpDisplay">{{ char.max_hp }}</span></div>
+                        <div class="col-6">
+                            <label style="font-size: 0.8rem;" id="currentHpLabel">Aktualne PŻ</label>
+                            <input type="number" name="current_hp" id="currentHpInput" class="form-control text-center text-danger fw-bold fs-4" value="{{ char.current_hp }}">
+                        </div>
+                        <div class="col-6">
+                            <label style="font-size: 0.8rem;" id="tempHpLabel">Tymczasowe PŻ</label>
+                            <input type="number" name="temp_hp" class="form-control text-center text-info fw-bold fs-4" value="{{ char.temp_hp }}">
+                        </div>
+                    </div>
+
+                    <div id="deathSavesSection" class="mt-3 pt-3 border-top border-dark text-center" style="display: none;">
+                        <h6 class="fw-bold mb-2 text-dark">💀 Rzuty Przeciw Śmierci (Death Saves)</h6>
+                        <div class="d-flex justify-content-center gap-4">
+                            <div class="bg-light p-2 rounded border border-dark shadow-sm">
+                                <span class="text-success fw-bold d-block mb-1 small">SUKCESY</span>
+                                <input type="checkbox" name="ds_s1" class="form-check-input ds-checkbox border-dark p-2" value="1" {% if char.death_successes >= 1 %}checked{% endif %}>
+                                <input type="checkbox" name="ds_s2" class="form-check-input ds-checkbox border-dark p-2" value="1" {% if char.death_successes >= 2 %}checked{% endif %}>
+                                <input type="checkbox" name="ds_s3" class="form-check-input ds-checkbox border-dark p-2" value="1" {% if char.death_successes >= 3 %}checked{% endif %}>
+                            </div>
+                            <div class="bg-light p-2 rounded border border-dark shadow-sm">
+                                <span class="text-danger fw-bold d-block mb-1 small">PORAŻKI</span>
+                                <input type="checkbox" name="ds_f1" class="form-check-input ds-checkbox border-dark p-2" value="1" {% if char.death_failures >= 1 %}checked{% endif %}>
+                                <input type="checkbox" name="ds_f2" class="form-check-input ds-checkbox border-dark p-2" value="1" {% if char.death_failures >= 2 %}checked{% endif %}>
+                                <input type="checkbox" name="ds_f3" class="form-check-input ds-checkbox border-dark p-2" value="1" {% if char.death_failures >= 3 %}checked{% endif %}>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOŚCI WYTRZYMAŁOŚCI (HIT DICE) -->
+                <div class="dnd-box mb-3 py-2 bg-light">
+                    <div class="dnd-title">Kości Wytrzymałości (Hit Dice)</div>
+                    <div class="row text-center mt-2">
+                        <div class="col-6 border-end border-secondary">
+                            <small class="text-muted d-block">CAŁKOWITE (TOTAL)</small>
+                            <strong class="fs-5 text-dark">{{ char.hit_dice }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">POZOSTAŁE DO UŻYCIA</small>
+                            <strong class="fs-5 text-primary">{{ char.available_hd }}d{{ char.hd_val }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dnd-box mb-3 pb-2 bg-light border-dark">
+                    <div class="dnd-title text-dark">Pancerz i Inicjatywa</div>
+                    <div class="row mt-2 mb-3">
+                        <div class="col-4 px-1"><div class="shield-box"><strong id="acDisplay">10</strong><small style="font-size:0.5rem; line-height: 1;">KLASA PANCERZA</small></div></div>
+                        <div class="col-4 px-1"><div class="oval-box"><strong id="initDisplay">{{ char.initiative }}</strong><small style="font-size:0.6rem;">INICJATYWA</small></div></div>
+                        <div class="col-4 px-1"><div class="oval-box"><strong id="speedDisplay">30 ft.</strong><small style="font-size:0.6rem;">SZYBKOŚĆ</small></div></div>
+                    </div>
+                    <div class="mb-2">
+                        <small class="fw-bold text-muted">Założony Pancerz:</small>
+                        <select id="armorSelect" name="equipped_armor" class="form-select form-select-sm" onchange="updateCalculations()"><option value="none">Brak (Ubranie)</option></select>
+                    </div>
+                    <div class="mb-2">
+                        <small class="fw-bold text-muted">Tarcza:</small>
+                        <select id="shieldSelect" name="equipped_shield" class="form-select form-select-sm" onchange="updateCalculations()"><option value="none">Brak</option></select>
+                    </div>
+                </div>
+
+                <!-- ATAKI I CZAROWANIE Z ZAKŁADKAMI (BROŃ / MAGIA OFENSYWNA / MAGIA NIEOFENSYWNA I LECZENIE) -->
+                <div class="dnd-box mb-3 bg-light border-danger border-2">
+                    <a class="dnd-title-btn text-danger border-danger" data-bs-toggle="collapse" href="#weaponCollapse">Ataki i Czarowanie</a>
+                    <div class="collapse show mt-3" id="weaponCollapse">
+                        
+                        <ul class="nav nav-pills nav-fill mb-3 small fw-bold" id="combatTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active py-1 px-2" id="tab-weapons-btn" data-bs-toggle="pill" data-bs-target="#tab-weapons" type="button">⚔️ Broń</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-2" id="tab-off-spells-btn" data-bs-toggle="pill" data-bs-target="#tab-off-spells" type="button">🔥 Magia Ofensywna</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link py-1 px-2" id="tab-util-spells-btn" data-bs-toggle="pill" data-bs-target="#tab-util-spells" type="button">💚 Leczenie i Użytkowe</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- ZAKŁADKA 1: BROŃ -->
+                            <div class="tab-pane fade show active" id="tab-weapons">
+                                <div class="mb-2">
+                                    <label class="fw-bold text-muted small">Broń Główna:</label>
+                                    <select id="mainWeaponSelect" name="main_weapon" class="form-select border-primary fw-bold" onchange="updateCalculations()"><option value="none">Brak (Atak Bez Broni)</option></select>
+                                    <div id="mainWeaponStats" class="text-center mt-2 text-dark fw-bold border bg-white rounded p-2 shadow-sm"></div>
+                                </div>
+                                <div class="form-check form-switch mb-2 mt-3 border-top pt-2">
+                                    <input class="form-check-input" type="checkbox" id="dualWieldSwitch" onchange="updateCalculations()">
+                                    <label class="form-check-label fw-bold small text-muted">Walczę dwiema broniami / Druga broń</label>
+                                </div>
+                                <div id="offhandContainer" style="display: none;">
+                                    <label class="fw-bold text-muted small">Broń w drugiej ręce:</label>
+                                    <select id="offWeaponSelect" name="off_weapon" class="form-select border-secondary fw-bold" onchange="updateCalculations()"><option value="none">Brak</option></select>
+                                    <div id="offWeaponStats" class="text-center mt-2 text-dark fw-bold border bg-white rounded p-2 shadow-sm"></div>
+                                </div>
+                            </div>
+
+                            <!-- ZAKŁADKA 2: MAGIA OFENSYWNA (DYNAMICZNIE RENDEROWANA Z JSON) -->
+                            <div class="tab-pane fade" id="tab-off-spells">
+                                <div id="offensiveSpellsList">
+                                    <p class="text-muted small text-center mb-0">Brak zaklęć ofensywnych w księdze.</p>
+                                </div>
+                            </div>
+
+                            <!-- ZAKŁADKA 3: RESZTA CZARÓW NIEOFENSYWNYCH (LECZENIE + UŻYTKOWE) -->
+                            <div class="tab-pane fade" id="tab-util-spells">
+                                <div id="utilitySpellsList">
+                                    <p class="text-muted small text-center mb-0">Brak zaklęć leczących lub użytkowych w księdze.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2 border-top">
+                            <label class="fw-bold text-muted small">Dodatkowe notatki do ataków / amunicja:</label>
+                            <textarea name="attacks_notes" class="textarea-dnd bg-white" style="min-height: 60px;" placeholder="Np. Kołczan (20 strzał), Zdolność Sneak Attack +2k6...">{{ char.attacks_notes }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WALUTA I EKWIPUNEK -->
+                <div class="dnd-box mb-3">
+                    <a class="dnd-title-btn" data-bs-toggle="collapse" href="#eqCollapse">Waluta i Ekwipunek</a>
+                    <div class="collapse show mt-3" id="eqCollapse">
+                        
+                        <div class="row text-center mb-2 px-1 border-bottom pb-2 g-1">
+                            <div class="col"><label class="fw-bold small text-muted mb-0">CP</label><input type="number" name="coin_cp" class="form-control form-control-sm text-center fw-bold border-dark px-1" value="{{ char.money.cp }}" oninput="updateCalculations()"></div>
+                            <div class="col"><label class="fw-bold small text-muted mb-0">SP</label><input type="number" name="coin_sp" class="form-control form-control-sm text-center fw-bold border-dark px-1" value="{{ char.money.sp }}" oninput="updateCalculations()"></div>
+                            <div class="col"><label class="fw-bold small text-muted mb-0">EP</label><input type="number" name="coin_ep" class="form-control form-control-sm text-center fw-bold border-dark px-1" value="{{ char.money.ep }}" oninput="updateCalculations()"></div>
+                            <div class="col"><label class="fw-bold small text-muted mb-0">GP</label><input type="number" name="coin_gp" class="form-control form-control-sm text-center fw-bold border-warning bg-warning bg-opacity-10 px-1" value="{{ char.money.gp }}" oninput="updateCalculations()"></div>
+                            <div class="col"><label class="fw-bold small text-muted mb-0">PP</label><input type="number" name="coin_pp" class="form-control form-control-sm text-center fw-bold border-info bg-info bg-opacity-10 px-1" value="{{ char.money.pp }}" oninput="updateCalculations()"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-1 px-1">
+                            <span class="fw-bold small">Waga ekwipunku: <span id="currentWeightDisplay" class="text-primary">0</span> / <span id="maxWeightDisplay">0</span> lbs</span>
+                        </div>
+                        <div id="encumbranceWarning" class="alert alert-danger p-1 text-center small fw-bold mb-2" style="display: none;">
+                            ⚠️ Postać Przeciążona! Prędkość spada o 10 ft.
+                        </div>
+
+                        <textarea name="equipment" id="eqTextarea" class="textarea-dnd bg-white mt-1" style="min-height: 140px;" placeholder="Wpisz przedmioty (np. Longsword (ilość: 1))..." oninput="updateCalculations()">{{ char.equipment }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLUMNA 3: Rzuty obronne, Odpoczynek, Zasoby, Osobowość, Cechy i Zaklęcia -->
+            <div class="col-md-4">
+                
+                <div class="dnd-box text-center py-2 mb-2 d-flex justify-content-around align-items-center">
+                    <div>
+                        <input type="checkbox" name="inspiration" value="1" class="form-check-input border-dark me-1" {% if char.inspiration %}checked{% endif %}>
+                        <strong>Inspiracja</strong>
+                    </div>
+                    <span>|</span>
+                    <div><strong>Premia z Biegłości:</strong> <span id="profDisplay" class="text-primary fs-5">{{ char.proficiency }}</span></div>
+                </div>
+                <div class="dnd-box text-center py-2 mb-3"><strong>Pasywna Percepcja (WIS):</strong> <span id="passivePerceptionDisplay" class="fs-5">{{ char.passive_perception }}</span></div>
+
+                <div class="dnd-box mb-3 bg-light">
+                    <a class="dnd-title-btn" data-bs-toggle="collapse" href="#savesCollapse">Rzuty Obronne (Saving Throws)</a>
+                    <div class="collapse show mt-3" id="savesCollapse">
+                        <ul class="list-unstyled mb-0" style="font-size: 0.85rem;">
+                            {% for save in char.saves_list %}
+                            <li class="py-1 d-flex align-items-center">
+                                <input type="checkbox" name="saves" value="{{ save.id }}" class="save-cb me-2" data-stat="{{ save.id }}" onchange="updateCalculations()" {% if save.is_checked %}checked{% endif %}> 
+                                <span class="d-inline-block w-25 border-bottom border-dark text-center fw-bold fs-6 me-2" id="save_{{ save.id }}">0</span> {{ save.name }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="dnd-box mb-3 bg-light border-primary border-2">
+                    <a class="dnd-title-btn text-primary border-primary" data-bs-toggle="collapse" href="#restCollapseSide">Odpoczynek i Regeneracja</a>
+                    <div class="collapse show mt-3 text-center" id="restCollapseSide">
+                        <p class="small text-muted mb-2">Dostępne Kostki Leczenia (HD): <strong>{{ char.available_hd }} / {{ char.level }}</strong> <span class="text-primary fw-bold">({{ char.hit_dice }})</span></p>
+                        <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                            <select name="hd_to_spend" class="form-select form-select-sm w-auto fw-bold" {% if char.available_hd == 0 %}disabled{% endif %}>
+                                {% for i in char.available_hd_range %}<option value="{{ i }}">{{ i }} HD</option>{% endfor %}
+                            </select>
+                            <button type="submit" name="action" value="short_rest" class="btn btn-outline-primary btn-sm fw-bold shadow-sm" {% if char.available_hd == 0 %}disabled{% endif %}>☕ Krótki Odp.</button>
+                        </div>
+                        <button type="submit" name="action" value="long_rest" class="btn btn-primary btn-sm fw-bold w-100 shadow-sm">🌙 Długi Odpoczynek (Reset PŻ i Zasobów)</button>
+                    </div>
+                </div>
+
+                {% if char.resources or char.spell_slots or char.warlock_slots_max > 0 %}
+                <div class="dnd-box mb-3 bg-dark text-white border-dark border-2">
+                    <a class="dnd-title-btn text-dark border-dark" data-bs-toggle="collapse" href="#resourcesCollapse">Zasoby i Sloty Czarów (Zużyte)</a>
+                    <div class="collapse show mt-3" id="resourcesCollapse">
+                        {% if char.resources %}
+                        <h6 class="border-bottom border-secondary pb-1 mt-1 text-warning fw-bold small">Cechy Klasowe</h6>
+                        <div class="row text-center mb-2">
+                            {% for res in char.resources %}
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold d-block">{{ res.name }}</label>
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <input type="number" name="res_{{ res.name }}" class="form-control form-control-sm w-50 text-center fw-bold text-dark" value="{{ res.used }}" min="0" max="{{ res.max }}">
+                                    <span class="ms-1 fw-bold">/ {{ res.max }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if char.spell_slots %}
+                        <h6 class="border-bottom border-secondary pb-1 mt-2 text-info fw-bold small">Zużyte Sloty na Zaklęcia</h6>
+                        <div class="row text-center mb-2">
+                            {% for slot in char.spell_slots %}
+                            <div class="col-6 mb-2">
+                                <span class="small fw-bold">Poz. {{ slot.level }}:</span>
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <input type="number" name="slot_{{ slot.level }}" class="form-control form-control-sm w-50 text-center fw-bold text-dark" value="{{ slot.used }}" min="0" max="{{ slot.max }}">
+                                    <span class="ms-1 fw-bold">/ {{ slot.max }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if char.warlock_slots_max > 0 %}
+                        <h6 class="border-bottom border-secondary pb-1 mt-2 text-info fw-bold small">Pact Magic (Sloty Warlocka)</h6>
+                        <div class="col-12 text-center mb-2">
+                            <span class="small fw-bold">Zużyte sloty (Poz. {{ char.warlock_slots_level }}):</span>
+                            <div class="d-flex justify-content-center align-items-center">
+                                <input type="number" name="warlock_slots" class="form-control form-control-sm w-25 text-center fw-bold text-dark" value="{{ char.used_warlock_slots }}" min="0" max="{{ char.warlock_slots_max }}">
+                                <span class="ms-1 fw-bold">/ {{ char.warlock_slots_max }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- OSOBOWOŚĆ I TŁO -->
+                <div class="dnd-box mb-3 border-primary">
+                    <a class="dnd-title-btn text-primary border-primary" data-bs-toggle="collapse" href="#traitsCollapse">Osobowość (Personality, Ideals, Bonds, Flaws)</a>
+                    <div class="collapse show mt-3" id="traitsCollapse">
+                        <label class="small fw-bold text-dark">Cechy Osobowości (Personality Traits):</label>
+                        <textarea name="personality_traits" class="textarea-dnd mb-2" style="min-height: 55px;" placeholder="Wpisz cechy osobowości...">{{ char.personality_traits }}</textarea>
+                        
+                        <label class="small fw-bold text-dark">Ideały (Ideals):</label>
+                        <textarea name="ideals" class="textarea-dnd mb-2" style="min-height: 55px;" placeholder="Wpisz ideały...">{{ char.ideals }}</textarea>
+                        
+                        <label class="small fw-bold text-dark">Więzi (Bonds):</label>
+                        <textarea name="bonds" class="textarea-dnd mb-2" style="min-height: 55px;" placeholder="Wpisz więzi...">{{ char.bonds }}</textarea>
+                        
+                        <label class="small fw-bold text-dark">Wady (Flaws):</label>
+                        <textarea name="flaws" class="textarea-dnd" style="min-height: 55px;" placeholder="Wpisz wady...">{{ char.flaws }}</textarea>
+                    </div>
+                </div>
+
+                <!-- CECHY I ZDOLNOŚCI -->
+                <div class="dnd-box mb-3 border-dark">
+                    <a class="dnd-title-btn text-dark" data-bs-toggle="collapse" href="#featuresCollapse">Cechy i Zdolności (Features & Traits)</a>
+                    <div class="collapse show mt-3" id="featuresCollapse">
+                        <textarea name="features_traits" class="textarea-dnd" style="min-height: 120px;" placeholder="Zdolności rasowe, klasowe oraz z pochodzenia...">{{ char.features_traits }}</textarea>
+                    </div>
+                </div>
+
+                {% if char.feats_list %}
+                <div class="dnd-box mb-3 bg-light border-warning border-2">
+                    <a class="dnd-title-btn text-warning border-warning" data-bs-toggle="collapse" href="#featsCollapse">Wybrane Atuty (Feats)</a>
+                    <div class="collapse show mt-3" id="featsCollapse">
+                        <div class="accordion accordion-flush" id="featAccordion">
+                            {% for feat in char.feats_list %}
+                            <div class="accordion-item bg-transparent border-warning">
+                                <h2 class="accordion-header" id="headingFeat{{ forloop.counter }}">
+                                    <button class="accordion-button collapsed py-2 px-1 bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFeat{{ forloop.counter }}">
+                                        <strong>⭐ {{ feat.name }}</strong>
+                                    </button>
+                                </h2>
+                                <div id="collapseFeat{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#featAccordion">
+                                    <div class="accordion-body p-2 text-muted" style="font-size: 0.8rem;">
+                                        <p class="mb-0 text-dark">{{ feat.desc }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if char.class == 'Warlock' %}
+                <div class="dnd-box mb-3 border-dark border-2">
+                    <a class="dnd-title-btn text-dark border-dark" data-bs-toggle="collapse" href="#invocationsCollapse">Inwokacje</a>
+                    <div class="collapse show mt-3" id="invocationsCollapse">
+                        <textarea name="invocations" class="textarea-dnd">{{ char.invocations }}</textarea>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if char.spells_list %}
+                <div class="dnd-box bg-light border-primary border-2">
+                    <a class="dnd-title-btn text-primary border-primary" data-bs-toggle="collapse" href="#spellsCollapse">Księga Zaklęć</a>
+                    <div class="collapse show mt-3" id="spellsCollapse">
+                        <div class="row text-center mb-3 border-bottom pb-2">
+                            <div class="col-4"><small class="text-muted d-block" style="font-size:0.6rem;">CECHA</small><strong>{{ char.spell_stat_name }}</strong></div>
+                            <div class="col-4 border-start border-end"><small class="text-muted d-block" style="font-size:0.6rem;">SAVE DC</small><strong id="spellDcDisplay">{{ char.spell_dc }}</strong></div>
+                            <div class="col-4"><small class="text-muted d-block" style="font-size:0.6rem;">ATAK</small><strong id="spellAtkDisplay">{{ char.spell_attack }}</strong></div>
+                        </div>
+                        <div class="accordion accordion-flush" id="spellAccordion">
+                            {% for spell in char.spells_list %}
+                            <div class="accordion-item bg-transparent">
+                                <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                    <button class="accordion-button collapsed py-2 px-1 bg-transparent text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}">
+                                        <strong>{{ spell.name }}</strong>
+                                        <span class="badge bg-secondary ms-auto" style="font-size: 0.65rem;">Poz. {{ spell.level }}</span>
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#spellAccordion">
+                                    <div class="accordion-body p-2" style="font-size: 0.8rem;">
+                                        <p class="mb-1"><strong>Czas:</strong> {{ spell.casting_time }} | <strong>Zasięg:</strong> {{ spell.range }}</p>
+                                        <hr class="my-1"><p class="mb-0">{{ spell.desc.0 }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- SEKCJA STRONY 2 OFICJALNEJ KARTY POSTACI -->
+        <hr class="border-dark border-2 my-4">
+        <h4 class="fw-bold text-uppercase text-secondary mb-3">📜 Strona 2 Karty Postaci: Wygląd, Historia, Sojusznicy i Skarby</h4>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="dnd-box">
+                    <div class="dnd-title">Wygląd Postaci (Character Appearance)</div>
+                    <textarea name="appearance" class="textarea-dnd mt-2" style="min-height: 150px;" placeholder="Szczegółowy opis wyglądu postaci...">{{ char.appearance }}</textarea>
+                </div>
+                <div class="dnd-box">
+                    <div class="dnd-title">Skarby (Treasure)</div>
+                    <textarea name="treasure" class="textarea-dnd mt-2" style="min-height: 130px;" placeholder="Klejnoty, dzieła sztuki, relikty, magiczne przedmioty...">{{ char.treasure }}</textarea>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dnd-box">
+                    <div class="dnd-title">Historia Postaci (Character Backstory)</div>
+                    <textarea name="backstory" class="textarea-dnd mt-2" style="min-height: 325px;" placeholder="Pełna biografia i przeszłość bohatera...">{{ char.backstory }}</textarea>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dnd-box">
+                    <div class="dnd-title">Sojusznicy i Organizacje (Allies & Organizations)</div>
+                    <div class="mt-2 mb-2">
+                        <label class="small fw-bold text-muted">Nazwa Frakcji / Organizacji (Name):</label>
+                        <input type="text" name="faction_name" class="form-control form-control-sm border-dark fw-bold" value="{{ char.faction_name }}" placeholder="Np. Harfiarze">
+                    </div>
+                    <label class="small fw-bold text-muted">Opis sojuszników i organizacji:</label>
+                    <textarea name="allies" class="textarea-dnd" style="min-height: 100px;" placeholder="Sojusznicy, patroni, gildie...">{{ char.allies }}</textarea>
+                </div>
+                <div class="dnd-box">
+                    <div class="dnd-title">Dodatkowe Cechy (Additional Features & Traits)</div>
+                    <textarea name="additional_features" class="textarea-dnd mt-2" style="min-height: 130px;" placeholder="Dodatkowe cechy, nadnaturalne dary, tytuły...">{{ char.additional_features }}</textarea>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+<!-- OKNO MODALNE DO RZUTÓW KOŚĆMI -->
+<div class="modal fade" id="diceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-dark border-3 shadow-lg">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold" id="diceModalLabel">Wirtualne Kości</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+            </div>
+            <div class="modal-body" id="diceModalBody"></div>
+            <div class="modal-footer justify-content-center" id="diceModalFooter"></div>
+        </div>
+    </div>
+</div>
+
+{{ char.spells_list|json_script:"spells-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const charClass = "{{ char.class }}";
+    const charLevel = parseInt("{{ char.level }}") || 1;
+    const profBonus = parseInt("{{ char.prof_val }}") || 2;
+    const magicStat = "{{ char.spell_stat_name }}".toLowerCase();
+    
+    const savedArmor = "{{ char.equipped_armor|escapejs }}";
+    const savedShield = "{{ char.equipped_shield|escapejs }}";
+    const savedMainWeap = "{{ char.main_weapon|escapejs }}";
+    const savedOffWeap = "{{ char.off_weapon|escapejs }}";
+
+    const ownedWeapons = JSON.parse('{{ weapons_json|escapejs }}');
+    const ownedArmors = JSON.parse('{{ armors_json|escapejs }}');
+    const ownedShields = JSON.parse('{{ shields_json|escapejs }}');
+    const itemWeights = JSON.parse('{{ item_weights_json|escapejs }}');
+    const charSpells = JSON.parse(document.getElementById('spells-data').textContent || '[]');
+
+    const armorSel = document.getElementById('armorSelect');
+    const shieldSel = document.getElementById('shieldSelect');
+    const mainWeapSel = document.getElementById('mainWeaponSelect');
+    const offWeapSel = document.getElementById('offWeaponSelect');
+
+    ownedArmors.forEach(a => armorSel.add(new Option(a.name, a.name)));
+    ownedShields.forEach(s => shieldSel.add(new Option(s.name, s.name)));
+    ownedWeapons.forEach(w => { mainWeapSel.add(new Option(w.name, w.name)); offWeapSel.add(new Option(w.name, w.name)); });
+
+    if (savedArmor && Array.from(armorSel.options).some(o => o.value === savedArmor)) armorSel.value = savedArmor;
+    if (savedShield && Array.from(shieldSel.options).some(o => o.value === savedShield)) shieldSel.value = savedShield;
+    if (savedMainWeap && Array.from(mainWeapSel.options).some(o => o.value === savedMainWeap)) mainWeapSel.value = savedMainWeap;
+    if (savedOffWeap && savedOffWeap !== 'none' && Array.from(offWeapSel.options).some(o => o.value === savedOffWeap)) {
+        offWeapSel.value = savedOffWeap;
+        document.getElementById('dualWieldSwitch').checked = true;
+    }
+
+    function formatMod(val) { return val >= 0 ? "+" + val : val; }
+
+    function getMods() {
+        let stats = {
+            'str': parseInt(document.getElementById('inp_str').value) || 10, 'dex': parseInt(document.getElementById('inp_dex').value) || 10,
+            'con': parseInt(document.getElementById('inp_con').value) || 10, 'int': parseInt(document.getElementById('inp_int').value) || 10,
+            'wis': parseInt(document.getElementById('inp_wis').value) || 10, 'cha': parseInt(document.getElementById('inp_cha').value) || 10,
+        };
+        let mods = {};
+        for(let s in stats) mods[s] = Math.floor((stats[s] - 10) / 2);
+        return mods;
+    }
+
+    // --- AUTOMATYCZNE PARSOWANIE ZAKLĘĆ (OFENSYWNYCH, LECZĄCYCH I UŻYTKOWYCH) ---
+    function getSpellDiceInfo(spell) {
+        let info = { kind: 'utility', dice: '', type: '', bonus: 0, isAttack: false, saveStat: '' };
+        let mods = getMods();
+        let spellMod = (magicStat && mods[magicStat] !== undefined) ? mods[magicStat] : 0;
+        let descText = Array.isArray(spell.desc) ? spell.desc.join(' ') : (spell.desc || '');
+
+        if (spell.attack_type) info.isAttack = true;
+        if (spell.dc && spell.dc.dc_type) info.saveStat = spell.dc.dc_type.name;
+
+        // 1. Zaklęcia ofensywne (SRD 2014 damage_at_slot_level / damage_at_character_level / damage_dice)
+        if (spell.damage) {
+            info.kind = 'offensive';
+            info.type = (spell.damage.damage_type && spell.damage.damage_type.name) ? spell.damage.damage_type.name : 'Magic';
+            
+            if (spell.damage.damage_dice) {
+                info.dice = spell.damage.damage_dice;
+            } else if (spell.damage.damage_at_slot_level) {
+                let slotKeys = Object.keys(spell.damage.damage_at_slot_level).sort((a,b) => parseInt(a) - parseInt(b));
+                if (slotKeys.length > 0) info.dice = spell.damage.damage_at_slot_level[slotKeys[0]];
+            } else if (spell.damage.damage_at_character_level) {
+                let charKeys = Object.keys(spell.damage.damage_at_character_level).map(Number).sort((a,b) => a - b);
+                let chosenKey = charKeys[0];
+                for (let k of charKeys) {
+                    if (charLevel >= k) chosenKey = k;
+                }
+                if (chosenKey !== undefined) info.dice = spell.damage.damage_at_character_level[String(chosenKey)];
+            }
+
+            if (!info.dice) {
+                let m = descText.match(/(\d+d\d+)/i);
+                if (m) info.dice = m[1];
+            }
+            return info;
+        }
+
+        // 2. Zaklęcia leczące (np. Cure Wounds, Healing Word)
+        if (spell.heal_at_slot_level) {
+            info.kind = 'healing';
+            let slotKeys = Object.keys(spell.heal_at_slot_level).sort((a,b) => parseInt(a) - parseInt(b));
+            let rawHeal = slotKeys.length > 0 ? spell.heal_at_slot_level[slotKeys[0]] : '1d8';
+            let diceMatch = rawHeal.match(/(\d+d\d+)/i);
+            info.dice = diceMatch ? diceMatch[1] : '1d8';
+            info.bonus = spellMod;
+            return info;
+        }
+
+        // 3. Reszta zaklęć nieofensywnych (wykrywanie leczenia lub kości w opisie, np. Guidance 1d4)
+        let healRegex = descText.match(/regains? (?:a number of )?hit points equal to (\d+d\d+)/i);
+        if (healRegex) {
+            info.kind = 'healing';
+            info.dice = healRegex[1];
+            if (/spellcasting ability modifier/i.test(descText)) info.bonus = spellMod;
+            return info;
+        }
+
+        let genericDice = descText.match(/(\d+d\d+)/i);
+        if (genericDice) {
+            info.kind = 'utility_dice';
+            info.dice = genericDice[1];
+        }
+        return info;
+    }
+
+    function renderSpellLists() {
+        const offContainer = document.getElementById('offensiveSpellsList');
+        const utilContainer = document.getElementById('utilitySpellsList');
+        if (!offContainer || !utilContainer) return;
+
+        let offHtml = '';
+        let utilHtml = '';
+        let mods = getMods();
+        let spellMod = (magicStat && mods[magicStat] !== undefined) ? mods[magicStat] : 0;
+        let spellDc = 8 + profBonus + spellMod;
+
+        charSpells.forEach((spell, idx) => {
+            let info = getSpellDiceInfo(spell);
+            let safeName = spell.name.replace(/'/g, "\\'");
+
+            if (info.kind === 'offensive') {
+                let badgeText = `${info.dice || 'Czar'} ${info.type}`;
+                let actionBtn = info.isAttack
+                    ? `<button type="button" class="btn btn-sm btn-outline-danger w-100 fw-bold" onclick="rollSpellAttack('${safeName}', '${info.dice}', '${info.type}')">✨ Rzut Ataku (K20) + Obrażenia (${info.dice})</button>`
+                    : `<button type="button" class="btn btn-sm btn-danger w-100 fw-bold" onclick="rollDirectSpellDamage('${safeName}', '${info.dice}', '${info.type}', '${info.saveStat}', ${spellDc})">🔥 Rzuć Obrażenia (${info.dice} ${info.type})</button>`;
+
+                offHtml += `
+                    <div class="mb-2 p-2 border bg-white rounded shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-primary">${spell.name}</strong>
+                            <span class="badge bg-danger">${badgeText}</span>
+                        </div>
+                        ${actionBtn}
+                    </div>
+                `;
+            } else if (info.kind === 'healing') {
+                let modStr = formatMod(info.bonus);
+                utilHtml += `
+                    <div class="mb-2 p-2 border border-success bg-white rounded shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-success">${spell.name}</strong>
+                            <span class="badge bg-success">Leczenie: ${info.dice} ${modStr}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-success w-100 fw-bold" onclick="rollSpellHealing('${safeName}', '${info.dice}', ${info.bonus})">
+                            💚 Rzuć na Leczenie (${info.dice} ${modStr} PŻ)
+                        </button>
+                    </div>
+                `;
+            } else if (info.kind === 'utility_dice') {
+                utilHtml += `
+                    <div class="mb-2 p-2 border border-info bg-white rounded shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-dark">${spell.name}</strong>
+                            <span class="badge bg-info text-dark">Kość: ${info.dice}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100 fw-bold" onclick="rollUtilitySpell('${safeName}', '${info.dice}', ${idx})">
+                            🎲 Rzuć zaklęciem (${info.dice})
+                        </button>
+                    </div>
+                `;
+            } else {
+                utilHtml += `
+                    <div class="mb-2 p-2 border bg-white rounded shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-dark">${spell.name}</strong>
+                            <span class="badge bg-secondary">Użytkowy (Poz. ${spell.level})</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary w-100 fw-bold" onclick="castUtilitySpell('${safeName}', ${idx})">
+                            ✨ Rzuć / Pokaż efekt zaklęcia
+                        </button>
+                    </div>
+                `;
+            }
+        });
+
+        offContainer.innerHTML = offHtml || '<p class="text-muted small text-center mb-0">Brak zaklęć ofensywnych w księdze.</p>';
+        utilContainer.innerHTML = utilHtml || '<p class="text-muted small text-center mb-0">Brak zaklęć leczących lub użytkowych w księdze.</p>';
+    }
+
+    function updateCalculations() {
+        let mods = getMods();
+        let strScore = parseInt(document.getElementById('inp_str').value) || 10;
+
+        for(let s in mods) document.getElementById('mod_' + s).innerText = formatMod(mods[s]);
+        document.querySelectorAll('.save-cb').forEach(cb => { document.getElementById('save_' + cb.dataset.stat).innerText = formatMod(mods[cb.dataset.stat] + (cb.checked ? profBonus : 0)); });
+        document.querySelectorAll('.skill-cb').forEach(cb => { document.getElementById('skill_' + cb.value).innerText = formatMod(mods[cb.dataset.stat] + (cb.checked ? profBonus : 0)); });
+
+        let percChecked = document.querySelector('.skill-cb[value="Perception"]')?.checked;
+        document.getElementById('initDisplay').innerText = formatMod(mods['dex']);
+        document.getElementById('passivePerceptionDisplay').innerText = 10 + mods['wis'] + (percChecked ? profBonus : 0);
+
+        if (magicStat && document.getElementById('spellAtkDisplay')) {
+            document.getElementById('spellAtkDisplay').innerText = formatMod(mods[magicStat] + profBonus);
+            document.getElementById('spellDcDisplay').innerText = 8 + profBonus + mods[magicStat];
+        }
+
+        renderSpellLists();
+
+        let baseAC = 10 + mods['dex'];
+        let isUnarmored = true;
+        let shieldBonus = shieldSel.value !== "none" ? 2 : 0;
+        
+        if (armorSel.value !== "none") {
+            isUnarmored = false;
+            let armor = ownedArmors.find(a => a.name === armorSel.value);
+            if (armor) {
+                let armorBase = armor.armor_class.base;
+                if (armor.armor_category === "Light") baseAC = armorBase + mods['dex'];
+                else if (armor.armor_category === "Medium") baseAC = armorBase + Math.min(2, mods['dex']);
+                else if (armor.armor_category === "Heavy") baseAC = armorBase;
+            }
+        }
+        if (isUnarmored) {
+            if (charClass === "Barbarian") baseAC = 10 + mods['dex'] + mods['con'];
+            else if (charClass === "Monk" && shieldSel.value === "none") baseAC = 10 + mods['dex'] + mods['wis'];
+        }
+        document.getElementById('acDisplay').innerText = baseAC + shieldBonus;
+
+        const checkDual = document.getElementById('dualWieldSwitch').checked;
+        document.getElementById('offhandContainer').style.display = checkDual ? 'block' : 'none';
+
+        function calcWeapon(weapName, isOffhand) {
+            let w = ownedWeapons.find(x => x.name === weapName);
+            if (!w || !w.damage) return null;
+            let isRanged = w.weapon_range === 'Ranged';
+            let isFinesse = w.properties && w.properties.some(p => p.name === 'Finesse');
+            let useMod = (isFinesse ? Math.max(mods['str'], mods['dex']) : (isRanged ? mods['dex'] : mods['str']));
+            let atkBonus = useMod + profBonus;
+            let dmgBonus = (isOffhand && useMod > 0) ? 0 : useMod; 
+            return { name: w.name, atk: atkBonus, dmg: dmgBonus, dice: w.damage.damage_dice, type: w.damage.damage_type.name };
+        }
+
+        let mw = calcWeapon(mainWeapSel.value, false);
+        if (mw) {
+            document.getElementById('mainWeaponStats').innerHTML = `
+                <span class="fs-6">Atak: <strong class="text-primary">k20 ${formatMod(mw.atk)}</strong></span> | 
+                <span class="fs-6">Dmg: <strong class="text-danger">${mw.dice} ${formatMod(mw.dmg)}</strong> <small class="text-muted">(${mw.type})</small></span>
+                <div class="mt-2"><button type="button" class="btn btn-sm btn-danger fw-bold shadow w-100" onclick="rollAttack('${mw.name}', ${mw.atk}, '${mw.dice}', ${mw.dmg}, '${mw.type}')">⚔️ Wirtualny Atak (K20)</button></div>
+            `;
+        } else { document.getElementById('mainWeaponStats').innerHTML = "<span class='text-muted'>Atak bez broni (1 + STR)</span>"; }
+
+        let ow = calcWeapon(offWeapSel.value, true);
+        if (ow) {
+            document.getElementById('offWeaponStats').innerHTML = `
+                <span class="fs-6">Atak: <strong class="text-primary">k20 ${formatMod(ow.atk)}</strong></span> | 
+                <span class="fs-6">Dmg: <strong class="text-danger">${ow.dice} ${formatMod(ow.dmg)}</strong> <small class="text-muted">(${ow.type})</small></span>
+                <div class="mt-2"><button type="button" class="btn btn-sm btn-warning text-dark fw-bold shadow w-100" onclick="rollAttack('${ow.name} (Druga ręka)', ${ow.atk}, '${ow.dice}', ${ow.dmg}, '${ow.type}')">⚔️ Wirtualny Atak (K20)</button></div>
+            `;
+        } else { document.getElementById('offWeaponStats').innerHTML = "<span class='text-muted'>-</span>"; }
+
+        let maxWeight = strScore * 15;
+        document.getElementById('maxWeightDisplay').innerText = maxWeight;
+
+        let eqText = document.getElementById('eqTextarea').value.toLowerCase();
+        let lines = eqText.split('\n');
+        let currentWeight = 0;
+
+        lines.forEach(line => {
+            let matchedWeight = 0;
+            for (const [name, weight] of Object.entries(itemWeights)) {
+                if (line.includes(name)) {
+                    matchedWeight = weight;
+                    break;
+                }
+            }
+            if (matchedWeight > 0) {
+                let qty = 1;
+                let qtyMatch = line.match(/(?:ilość:\s*|x\s*|szt\.\s*)(\d+)/i); 
+                if (!qtyMatch) {
+                    let startMatch = line.match(/^(\d+)\s/);
+                    if (startMatch) qty = parseInt(startMatch[1]);
+                } else {
+                    qty = parseInt(qtyMatch[1]);
+                }
+                currentWeight += matchedWeight * qty;
+            }
+        });
+
+        let coins = (parseInt(document.getElementsByName('coin_cp')[0].value) || 0) +
+                    (parseInt(document.getElementsByName('coin_sp')[0].value) || 0) +
+                    (parseInt(document.getElementsByName('coin_ep')[0].value) || 0) +
+                    (parseInt(document.getElementsByName('coin_gp')[0].value) || 0) +
+                    (parseInt(document.getElementsByName('coin_pp')[0].value) || 0);
+        
+        currentWeight += coins / 50.0;
+        document.getElementById('currentWeightDisplay').innerText = currentWeight.toFixed(1);
+        
+        if (currentWeight > maxWeight) {
+            document.getElementById('encumbranceWarning').style.display = 'block';
+            document.getElementById('currentWeightDisplay').classList.replace('text-primary', 'text-danger');
+        } else {
+            document.getElementById('encumbranceWarning').style.display = 'none';
+            document.getElementById('currentWeightDisplay').classList.replace('text-danger', 'text-primary');
+        }
+    }
+
+    document.querySelectorAll('.stat-calc').forEach(inp => inp.addEventListener('input', updateCalculations));
+    updateCalculations();
+
+    function checkDeathSaves() {
+        const hpInput = document.getElementById('currentHpInput');
+        const hp = parseInt(hpInput.value) || 0;
+        const hpBox = document.getElementById('hpBox');
+        const hpBoxTitle = document.getElementById('hpBoxTitle');
+        const dsSection = document.getElementById('deathSavesSection');
+
+        if (hp <= 0) {
+            hpBox.classList.remove('border-danger', 'bg-white');
+            hpBox.classList.add('border-dark', 'bg-secondary');
+            hpBoxTitle.classList.remove('text-danger');
+            hpBoxTitle.classList.add('text-dark', 'bg-light');
+            hpInput.classList.remove('text-danger');
+            hpInput.classList.add('text-dark');
+            dsSection.style.display = 'block';
+        } else {
+            hpBox.classList.add('border-danger', 'bg-white');
+            hpBox.classList.remove('border-dark', 'bg-secondary');
+            hpBoxTitle.classList.add('text-danger');
+            hpBoxTitle.classList.remove('text-dark', 'bg-light');
+            hpInput.classList.add('text-danger');
+            hpInput.classList.remove('text-dark');
+            dsSection.style.display = 'none';
+            document.querySelectorAll('.ds-checkbox').forEach(cb => cb.checked = false);
+        }
+    }
+    document.getElementById('currentHpInput').addEventListener('input', checkDeathSaves);
+    checkDeathSaves();
+
+    let diceModalInstance = null;
+    function showDiceModal() {
+        if (!diceModalInstance) diceModalInstance = new bootstrap.Modal(document.getElementById('diceModal'));
+        diceModalInstance.show();
+    }
+
+    function parseAndRollDice(diceString) {
+        if (!diceString) return 0;
+        let match = String(diceString).toLowerCase().match(/(\d*)d(\d+)/);
+        if (!match) return 0;
+        let num = parseInt(match[1]) || 1;
+        let sides = parseInt(match[2]) || 6;
+        let total = 0;
+        for (let i = 0; i < num; i++) total += Math.floor(Math.random() * sides) + 1;
+        return total;
+    }
+
+    function rollSpellAttack(spellName, dmgDice, dmgType) {
+        let mods = getMods();
+        let spellAtkBonus = profBonus;
+        if (magicStat && mods[magicStat] !== undefined) spellAtkBonus += mods[magicStat];
+        rollAttack(spellName + " (Czar)", spellAtkBonus, dmgDice, 0, dmgType);
+    }
+
+    function rollDirectSpellDamage(spellName, dmgDice, dmgType, saveStat, spellDc) {
+        let totalDmg = parseAndRollDice(dmgDice);
+        let saveInfo = saveStat ? `<p class="fs-5 text-primary mb-2">Cel wykonuje Rzut Obronny na <strong>${saveStat}</strong> (ST / Save DC: <strong>${spellDc}</strong>)</p>` : '';
+
+        document.getElementById('diceModalLabel').innerText = `Rzut Zaklęciem: ${spellName}`;
+        document.getElementById('diceModalBody').innerHTML = `
+            <div class="text-center py-3">
+                <h5 class="text-muted text-uppercase mb-3">Obrażenia Zaklęcia (${dmgDice})</h5>
+                <h1 class="display-1 fw-bold text-danger">${totalDmg}</h1>
+                ${saveInfo}
+                <h4 class="text-dark border-top border-2 pt-3 mt-2">Zadajesz <strong class="text-danger">${totalDmg}</strong> punktów obrażeń <span class="text-uppercase text-danger">(${dmgType})</span>!</h4>
+            </div>
+        `;
+        document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-secondary btn-lg fw-bold w-100" data-bs-dismiss="modal">Zakończ Turę</button>`;
+        showDiceModal();
+    }
+
+    function rollSpellHealing(spellName, healDice, healBonus) {
+        let rolled = parseAndRollDice(healDice);
+        let totalHeal = Math.max(1, rolled + healBonus);
+
+        document.getElementById('diceModalLabel').innerText = `Leczenie: ${spellName}`;
+        document.getElementById('diceModalBody').innerHTML = `
+            <div class="text-center py-3">
+                <h5 class="text-muted text-uppercase mb-3">Przywrócone Punkty Życia</h5>
+                <h1 class="display-1 fw-bold text-success">+${totalHeal}</h1>
+                <p class="fs-5 text-muted mb-1">Rzut kością (${healDice}): <strong>${rolled}</strong></p>
+                <p class="fs-5 text-muted">Premia z cechy (${magicStat.toUpperCase()}): <strong>${formatMod(healBonus)}</strong></p>
+                <h4 class="text-dark border-top border-2 pt-3 mt-2">Leczysz <strong class="text-success">${totalHeal}</strong> PŻ!</h4>
+            </div>
+        `;
+        document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-success btn-lg fw-bold w-100" data-bs-dismiss="modal">Gotowe</button>`;
+        showDiceModal();
+    }
+
+    function rollUtilitySpell(spellName, diceStr, spellIdx) {
+        let rolled = parseAndRollDice(diceStr);
+        let sp = charSpells[spellIdx] || {};
+        let desc = Array.isArray(sp.desc) ? sp.desc[0] : (sp.desc || '');
+
+        document.getElementById('diceModalLabel').innerText = `Zaklęcie Użytkowe: ${spellName}`;
+        document.getElementById('diceModalBody').innerHTML = `
+            <div class="text-center py-3">
+                <h5 class="text-muted text-uppercase mb-3">Wynik rzutu (${diceStr})</h5>
+                <h1 class="display-1 fw-bold text-primary">${rolled}</h1>
+                <p class="small text-muted text-start border-top pt-3 mt-3">${desc}</p>
+            </div>
+        `;
+        document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-primary btn-lg fw-bold w-100" data-bs-dismiss="modal">Zamknij</button>`;
+        showDiceModal();
+    }
+
+    function castUtilitySpell(spellName, spellIdx) {
+        let sp = charSpells[spellIdx] || {};
+        let desc = Array.isArray(sp.desc) ? sp.desc.join('<br><br>') : (sp.desc || '');
+
+        document.getElementById('diceModalLabel').innerText = `Aktywacja Zaklęcia: ${spellName}`;
+        document.getElementById('diceModalBody').innerHTML = `
+            <div class="py-2">
+                <div class="alert alert-info text-center fw-bold mb-3">✨ Rzucono zaklęcie: ${spellName}</div>
+                <p class="small mb-2"><strong>Czas rzucania:</strong> ${sp.casting_time || '-'} | <strong>Zasięg:</strong> ${sp.range || '-'}</p>
+                <div class="small text-dark border-top pt-2" style="max-height: 250px; overflow-y: auto;">${desc}</div>
+            </div>
+        `;
+        document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-secondary btn-lg fw-bold w-100" data-bs-dismiss="modal">Zamknij</button>`;
+        showDiceModal();
+    }
+
+    function rollAttack(weaponName, atkBonus, dmgDice, dmgBonus, dmgType) {
+        let d20 = Math.floor(Math.random() * 20) + 1;
+        let totalAtk = d20 + atkBonus;
+        let isCrit = (d20 === 20);
+        let isFail = (d20 === 1);
+
+        document.getElementById('diceModalLabel').innerText = `Rzut Ataku: ${weaponName}`;
+        let bodyHtml = `
+            <div class="text-center py-3">
+                <h5 class="text-muted text-uppercase mb-3">Wynik kości K20</h5>
+                <h1 class="display-1 fw-bold ${isCrit ? 'text-success' : (isFail ? 'text-danger' : 'text-dark')}">${d20}</h1>
+                <p class="fs-5 mb-1">Modyfikator Ataku: <strong>${formatMod(atkBonus)}</strong></p>
+                <h3 class="text-primary border-top border-2 pt-3 mt-2">Wyrzuciłeś <strong>${d20}</strong> + ${atkBonus} = <span class="fw-bold fs-1">${totalAtk}</span> do trafienia!</h3>
+                ${isCrit ? '<p class="text-success fw-bold text-uppercase fs-5 mt-2 blink">💥 KRYTYCZNE TRAFIENIE! 💥</p>' : ''}
+                ${isFail ? '<p class="text-danger fw-bold text-uppercase fs-5 mt-2">❌ KRYTYCZNE PUDŁO! ❌</p>' : ''}
+            </div>
+        `;
+        document.getElementById('diceModalBody').innerHTML = bodyHtml;
+        if (isFail) {
+            document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-secondary btn-lg fw-bold w-100" data-bs-dismiss="modal">Pudło (Zamknij)</button>`;
+        } else {
+            document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-danger btn-lg fw-bold w-100 shadow" onclick="rollDamage('${dmgDice}', ${dmgBonus}, '${dmgType}', ${isCrit})">🩸 Przejdź do Obrażeń</button>`;
+        }
+        showDiceModal();
+    }
+
+    function rollDamage(dmgDice, dmgBonus, dmgType, isCrit) {
+        let dmg1 = parseAndRollDice(dmgDice);
+        let dmg2 = isCrit ? parseAndRollDice(dmgDice) : 0; 
+        let totalDmg = dmg1 + dmg2 + dmgBonus;
+        if (totalDmg < 0) totalDmg = 0; 
+
+        let critInfo = isCrit ? `<br><small class="text-success fw-bold">+ ${dmg2} z kości (Efekt Krytyka)</small>` : '';
+        let bodyHtml = `
+            <div class="text-center py-3">
+                <h5 class="text-muted text-uppercase mb-3">Zadajesz Obrażenia</h5>
+                <h1 class="display-1 fw-bold text-danger">${totalDmg}</h1>
+                <p class="fs-5 text-muted mb-1">Rzut bazowy (${dmgDice}): <strong>${dmg1}</strong> ${critInfo}</p>
+                <p class="fs-5 text-muted">Modyfikator do obrażeń: <strong>${formatMod(dmgBonus)}</strong></p>
+                <h4 class="text-dark border-top border-2 pt-3 mt-2">Zadajesz <strong class="text-danger">${totalDmg}</strong> punktów obrażeń <span class="text-uppercase text-danger">(${dmgType})</span>!</h4>
+            </div>
+        `;
+        document.getElementById('diceModalBody').innerHTML = bodyHtml;
+        document.getElementById('diceModalFooter').innerHTML = `<button type="button" class="btn btn-secondary btn-lg fw-bold w-100" data-bs-dismiss="modal">Zakończ Turę</button>`;
+    }
+</script>
+</body>
+</html>

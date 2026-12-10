@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreator Postaci - Krok 4</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5 w-75">
+    <h2>Ekwipunek (Krok 4/5)</h2>
+    <div class="progress mb-4"><div class="progress-bar bg-success" style="width: 80%"></div></div>
+    
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-secondary mb-4">
+                <div class="card-header bg-secondary text-white fw-bold">Gwarantowane z Pochodzenia ({{ bg }})</div>
+                <div class="card-body p-2">
+                    <ul class="mb-0" style="font-size: 0.9rem;">
+                        {% for eq in bg_eq %}
+                            <li>{{ eq }}</li>
+                        {% empty %}
+                            <li>Brak sprzętu w bazie pochodzenia.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-primary mb-4">
+                <div class="card-header bg-primary text-white fw-bold">Gwarantowane z Klasy ({{ char_class }})</div>
+                <div class="card-body p-2">
+                    <ul class="mb-0" style="font-size: 0.9rem;">
+                        {% for eq in class_eq %}
+                            <li>{{ eq }}</li>
+                        {% empty %}
+                            <li>Brak sprzętu bazowego w plikach SRD.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="alert alert-warning shadow-sm">
+                <h5 class="alert-heading fw-bold">Wybór dla Klasy:</h5>
+                <p class="small mb-1">Zgodnie z zasadami, dobierz resztę ekwipunku z formularza po prawej na podstawie tych wytycznych:</p>
+                <ul class="mb-0 small fw-bold">
+                    {% for opt in class_options %}
+                        <li>{{ opt }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-dark text-white fw-bold">Katalog Ekwipunku (Zaznacz ptaszkiem)</div>
+                    <div class="card-body">
+                        
+                        <div class="accordion accordion-flush" id="eqAccordion">
+                            
+                            <div class="accordion-item border border-bottom">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#colWeapons">
+                                        ⚔️ Bronie (Wybierz zgodnie z wytycznymi obok)
+                                    </button>
+                                </h2>
+                                <div id="colWeapons" class="accordion-collapse collapse" data-bs-parent="#eqAccordion">
+                                    <div class="accordion-body" style="max-height: 250px; overflow-y: auto;">
+                                        {% for w in weapons %}
+                                        <div class="form-check border-bottom py-1">
+                                            <input class="form-check-input" type="checkbox" name="chosen_eq" value="{{ w.name }}" id="w_{{ w.name }}">
+                                            <label class="form-check-label w-100" style="cursor: pointer;" for="w_{{ w.name }}">
+                                                <strong>{{ w.name }}</strong> 
+                                                <small class="text-muted float-end">
+                                                    {% if w.damage %}{{ w.damage.damage_dice }}{% else %}Brak Obr.{% endif %}
+                                                </small>
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item border border-bottom mt-2">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#colArmors">
+                                        🛡️ Pancerze i Tarcze
+                                    </button>
+                                </h2>
+                                <div id="colArmors" class="accordion-collapse collapse" data-bs-parent="#eqAccordion">
+                                    <div class="accordion-body" style="max-height: 250px; overflow-y: auto;">
+                                        {% for a in armors %}
+                                        <div class="form-check border-bottom py-1">
+                                            <input class="form-check-input" type="checkbox" name="chosen_eq" value="{{ a.name }}" id="a_{{ a.name }}">
+                                            <label class="form-check-label w-100" style="cursor: pointer;" for="a_{{ a.name }}">
+                                                <strong>{{ a.name }}</strong> 
+                                                <small class="text-muted float-end">AC: {{ a.armor_class.base }}</small>
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item border border-bottom mt-2">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#colGear">
+                                        🎒 Pakiety, Zestawy i Ubrania
+                                    </button>
+                                </h2>
+                                <div id="colGear" class="accordion-collapse collapse" data-bs-parent="#eqAccordion">
+                                    <div class="accordion-body" style="max-height: 250px; overflow-y: auto;">
+                                        {% for g in gear %}
+                                        <div class="form-check border-bottom py-1">
+                                            <input class="form-check-input" type="checkbox" name="chosen_eq" value="{{ g.name }}" id="g_{{ g.name }}">
+                                            <label class="form-check-label" style="cursor: pointer;" for="g_{{ g.name }}">
+                                                {{ g.name }}
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div class="mt-4 mb-5">
+                    <a href="/wizard/3/" class="btn btn-secondary">< Wstecz</a>
+                    <button type="submit" class="btn btn-primary float-end btn-lg fw-bold">Zatwierdź Ekwipunek ></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

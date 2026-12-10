@@ -1,0 +1,55 @@
+cd /home/kijori/Dokumenty/praca_rpg/
+
+code .
+
+source venv/bin/activate
+
+python manage.py runserver
+
+http://127.0.0.1:8000/
+
+
+
+
+Opis poprawiony przez EJ AJ bo lepej pisze niz ja
+--------------------------------------
+Co zostało zrobione?
+
+Aplikacja VTT (Virtual Tabletop) do D&D 5e: Zbudowano kompletny ekosystem składający się ze strony głównej (Hub), wieloetapowego kreatora postaci, kompendium wiedzy (listy czarów, broni, klas) oraz w pełni interaktywnej karty postaci.
+
+Automatyzacja mechaniki gry: Aplikacja na żywo wylicza modyfikatory atrybutów, Klasę Pancerza (uwzględniając specyficzne zasady klasowe), inicjatywę oraz udźwig (z ostrzeżeniami o przeciążeniu).
+
+Zarządzanie stanem bohatera: Wdrożono system awansowania na wyższe poziomy (Level Up) z obsługą atutów (Feats) i wstecznym przeliczaniem HP, a także mechanikę odpoczynków (regeneracja zasobów i leczenie kośćmi).
+
+Wirtualne rzuty i PDF: Dodano symulator rzutów kośćmi z automatycznym zliczaniem obrażeń i krytyków oraz funkcję eksportu wyliczonych danych bohatera do oficjalnego formularza PDF gotowego do druku.
+
+--------------------------------------
+
+Wykorzystane technologie
+
+Python (Framework Django): Działa jako "mózg" aplikacji (Backend). Odpowiada za logikę biznesową (np. co się dzieje po kliknięciu odpoczynku), bezpieczeństwo, komunikację z bazą danych oraz generowanie plików PDF.
+
+Widoki (Views): To kluczowy element Django. Widok to funkcja w Pythonie, która odbiera żądanie od gracza (np. wejście na adres karty), pobiera odpowiednie dane z bazy i wysyła je do szablonu HTML, by wyświetlić stronę.
+
+HTML i CSS (Bootstrap 5): Tworzą szkielet i warstwę wizualną aplikacji (Frontend). Bootstrap pozwolił szybko zbudować nowoczesny, responsywny i czytelny interfejs (zakładki, rozwijane listy, okienka pop-up).
+
+JavaScript (Vanilla JS): Zapewnia dynamikę w przeglądarce bez przeładowywania strony. To JS w locie przelicza statystyki wpisywane w pola, zmienia kolor okienka życia przy 0 HP i wyświetla animację rzutu kośćmi.
+
+Bazy JSON: Obszerne zasoby gry (setki czarów, broni, cech rasowych) trzymane są w zewnętrznych plikach tekstowych JSON, co odciąża główną bazę danych i przyspiesza działanie aplikacji.
+
+Biblioteka pypdf: Narzędzie w Pythonie wykorzystane do odczytywania i nadpisywania warstwy formularzy w pliku PDF.
+
+-------------------------------------
+Jak rozwiązano główne problemy techniczne?
+
+Błąd przy generowaniu PDF: Skrypt gubił pola do wpisywania tekstu podczas tworzenia dokumentu. Zamiast iterować po stronach pętlą, zastosowano metodę append(), która klonuje całą wewnętrzną strukturę pliku (tzw. słownik AcroForm).
+
+Awarie formularzy (Błąd ValueError): Gdy użytkownik kasował zawartość pola (np. punkty doświadczenia), przeglądarka wysyłała pusty string "", co powodowało błąd serwera przy próbie zamiany na liczbę. Zabezpieczono to operatorem warunkowym w Pythonie: int(zmienna or 0).
+
+Błędy w wyliczeniach przy awansie (UnboundLocalError): Przy podnoszeniu Kondycji system tracił punkt odniesienia do starych modyfikatorów. Wprowadzono ścisły podział w pamięci na old_con_mod i new_con_mod, co pozwoliło algorytmowi obliczyć różnicę i wstecznie dodać należne punkty życia za poprzednie poziomy.
+
+Ograniczenia logiki w HTML: Szablony Django mają słabe możliwości filtrowania danych na żywo. Problem rozwiązano przenosząc ciężar przetwarzania do Pythona – widok rozdzielał główny plik sprzętu na trzy oddzielne listy (bronie, pancerze, reszta) i dopiero w takiej czystej formie wysyłał do HTML-a.
+
+---------------------------------------
+
+Drugi system Kunie lub Savage Worlds

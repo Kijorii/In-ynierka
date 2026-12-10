@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreator Postaci - Krok 1: Tożsamość, Wygląd i Historia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #e9ecef; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .wizard-card { max-width: 900px; margin: auto; border: 2px solid #333; border-radius: 12px; background: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .section-header { border-bottom: 2px solid #dc3545; padding-bottom: 5px; margin-bottom: 15px; color: #212529; font-weight: bold; text-transform: uppercase; font-size: 1rem; }
+    </style>
+</head>
+<body class="py-4">
+
+<div class="container">
+    <div class="wizard-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-3">
+            <div>
+                <span class="badge bg-danger mb-1">KROK 1 Z 5</span>
+                <h2 class="fw-bold mb-0">Tożsamość, Wygląd i Fabuła Postaci</h2>
+            </div>
+            <a href="/dnd5e/" class="btn btn-outline-dark btn-sm fw-bold">Anuluj</a>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- SEKCJA 1: PODSTAWOWE DANE -->
+            <div class="section-header">1. Podstawowe Informacje</div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Imię Postaci *</label>
+                    <input type="text" name="name" class="form-control border-dark fw-bold" placeholder="Np. Grod" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Charakter (Alignment)</label>
+                    <select name="alignment" class="form-select border-dark">
+                        <option value="Praworządny Dobry">Praworządny Dobry (Lawful Good)</option>
+                        <option value="Neutralny Dobry">Neutralny Dobry (Neutral Good)</option>
+                        <option value="Chaotyczny Dobry">Chaotyczny Dobry (Chaotic Good)</option>
+                        <option value="Praworządny Neutralny">Praworządny Neutralny (Lawful Neutral)</option>
+                        <option value="Prawdziwie Neutralny" selected>Prawdziwie Neutralny (True Neutral)</option>
+                        <option value="Chaotyczny Neutralny">Chaotyczny Neutralny (Chaotic Neutral)</option>
+                        <option value="Praworządny Zły">Praworządny Zły (Lawful Evil)</option>
+                        <option value="Neutralny Zły">Neutralny Zły (Neutral Evil)</option>
+                        <option value="Chaotyczny Zły">Chaotyczny Zły (Chaotic Evil)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Rasa *</label>
+                    <select name="race" id="raceSelect" class="form-select border-dark" onchange="updatePreviews()" required>
+                        {% for r in races %}
+                        <option value="{{ r.name }}">{{ r.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div id="racePreview" class="alert alert-secondary mt-2 mb-0 p-2 small"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Pochodzenie (Background) *</label>
+                    <select name="background" id="bgSelect" class="form-select border-dark" onchange="updatePreviews()" required>
+                        {% for b in backgrounds %}
+                        <option value="{{ b.name }}">{{ b.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div id="bgPreview" class="alert alert-secondary mt-2 mb-0 p-2 small"></div>
+                </div>
+            </div>
+
+            <!-- SEKCJA 2: CECHY FIZYCZNE I WYGLĄD (STRONA 2 PDF) -->
+            <div class="section-header">2. Cechy Fizyczne i Wygląd (Age, Height, Weight, Eyes, Skin, Hair)</div>
+            <div class="row g-2 mb-3">
+                <div class="col-md-2 col-4">
+                    <label class="form-label small fw-bold mb-1">Wiek (Age)</label>
+                    <input type="text" name="age" class="form-control form-control-sm border-dark" placeholder="np. 45 lat">
+                </div>
+                <div class="col-md-2 col-4">
+                    <label class="form-label small fw-bold mb-1">Wzrost (Height)</label>
+                    <input type="text" name="height" class="form-control form-control-sm border-dark" placeholder="np. 145 cm">
+                </div>
+                <div class="col-md-2 col-4">
+                    <label class="form-label small fw-bold mb-1">Waga (Weight)</label>
+                    <input type="text" name="weight" class="form-control form-control-sm border-dark" placeholder="np. 75 kg">
+                </div>
+                <div class="col-md-2 col-4">
+                    <label class="form-label small fw-bold mb-1">Oczy (Eyes)</label>
+                    <input type="text" name="eyes" class="form-control form-control-sm border-dark" placeholder="np. Piwne">
+                </div>
+                <div class="col-md-2 col-4">
+                    <label class="form-label small fw-bold mb-1">Skóra (Skin)</label>
+                    <input type="text" name="skin" class="form-control form-control-sm border-dark" placeholder="np. Śniada">
+                </div>
+                <div class="col-md-2 col-4">
+                    <label class="form-label small fw-bold mb-1">Włosy (Hair)</label>
+                    <input type="text" name="hair" class="form-control form-control-sm border-dark" placeholder="np. Czarna broda">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold mb-1">Opis Wyglądu Postaci (Character Appearance)</label>
+                <textarea name="appearance" class="form-control form-control-sm border-dark" rows="2" placeholder="Blizny, tatuaże, budowa ciała, sposób ubierania się..."></textarea>
+            </div>
+
+            <!-- SEKCJA 3: OSOBOWOŚĆ (STRONA 1 PDF) -->
+            <div class="section-header">3. Osobowość (Personality Traits, Ideals, Bonds, Flaws)</div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Cechy Osobowości (Personality Traits)</label>
+                    <textarea name="personality_traits" class="form-control form-control-sm border-dark" rows="2" placeholder="Jak zachowuje się Twoja postać na co dzień?"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Ideały (Ideals)</label>
+                    <textarea name="ideals" class="form-control form-control-sm border-dark" rows="2" placeholder="W co wierzy i jakimi zasadami się kieruje?"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Więzi (Bonds)</label>
+                    <textarea name="bonds" class="form-control form-control-sm border-dark" rows="2" placeholder="Kogo lub co najbardziej ceni i chroni?"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Wady (Flaws)</label>
+                    <textarea name="flaws" class="form-control form-control-sm border-dark" rows="2" placeholder="Słabości, lęki lub nałogi postaci..."></textarea>
+                </div>
+            </div>
+
+            <!-- SEKCJA 4: HISTORIA, ORGANIZACJE I SKARBY (STRONA 2 PDF) -->
+            <div class="section-header">4. Historia, Sojusznicy i Dodatkowe Informacje</div>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Historia Postaci (Character Backstory)</label>
+                    <textarea name="backstory" class="form-control form-control-sm border-dark" rows="3" placeholder="Skąd pochodzi postać i dlaczego wyruszyła na szlak?"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Nazwa Frakcji / Organizacji</label>
+                    <input type="text" name="faction_name" class="form-control form-control-sm border-dark mb-2" placeholder="Np. Harfiarze, Zhentarimowie...">
+                    <label class="form-label small fw-bold mb-1">Sojusznicy i Organizacje (Allies & Organizations)</label>
+                    <textarea name="allies" class="form-control form-control-sm border-dark" rows="2" placeholder="Towarzysze, gildie, kontakty..."></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Dodatkowe Cechy i Zdolności (Additional Features & Traits)</label>
+                    <textarea name="additional_features" class="form-control form-control-sm border-dark" rows="2" placeholder="Dodatkowe talenty, błogosławieństwa, tytuły..."></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Skarby (Treasure)</label>
+                    <textarea name="treasure" class="form-control form-control-sm border-dark" rows="2" placeholder="Klejnoty, dzieła sztuki, magiczne przedmioty..."></textarea>
+                </div>
+            </div>
+
+            <div class="text-end border-top pt-3">
+                <button type="submit" class="btn btn-danger btn-lg fw-bold px-5 shadow">Dalej: Wybór Klasy ➔</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const racesData = JSON.parse('{{ races_json|escapejs }}');
+    const bgData = JSON.parse('{{ bg_json|escapejs }}');
+
+    function updatePreviews() {
+        const rName = document.getElementById('raceSelect').value;
+        const bName = document.getElementById('bgSelect').value;
+
+        const r = racesData[rName];
+        if (r) {
+            document.getElementById('racePreview').innerHTML = `
+                <strong>Szybkość:</strong> ${r.speed} ft. | <strong>Rozmiar:</strong> ${r.size}<br>
+                <strong>Cechy rasowe:</strong> ${r.traits.length ? r.traits.join(', ') : 'Brak specjalnych'}
+            `;
+        }
+
+        const b = bgData[bName];
+        if (b) {
+            document.getElementById('bgPreview').innerHTML = `
+                <strong>Biegłości:</strong> ${b.proficiencies.join(', ') || 'Brak'}<br>
+                <strong>Cecha (${b.feature}):</strong> ${b.feature_desc}
+            `;
+        }
+    }
+    updatePreviews();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreator Postaci - Księga Czarów</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5 w-75">
+    <h2>Wybór Zaklęć (Krok 5) - {{ char_class }}</h2>
+    <div class="progress mb-4"><div class="progress-bar bg-info" style="width: 100%"></div></div>
+    
+    <div class="alert alert-primary shadow-sm mb-4">
+        Zgodnie z zasadami systemu na 1. poziomie, jako <strong>{{ char_class }}</strong> możesz wybrać:
+        <ul class="mb-0 mt-2">
+            <li>Sztuczki (Cantrips / Poziom 0): <strong><span>{{ allowance.cantrips }}</span></strong></li>
+            <li>Zaklęcia (Poziom 1): <strong><span>{{ allowance.spells }}</span></strong> 
+                {% if char_class == 'Cleric' or char_class == 'Druid' %} <small>(Zależne od Twojej Mądrości)</small>{% endif %}
+            </li>
+        </ul>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card p-3 shadow-sm border-secondary mb-4">
+                    <h4 class="border-bottom pb-2 text-secondary">Sztuczki (Wybierz {{ allowance.cantrips }})</h4>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        {% for spell in cantrips %}
+                        <div class="form-check border-bottom py-2">
+                            <input class="form-check-input cb-cantrip" type="checkbox" name="cantrips" value="{{ spell.name }}" id="c_{{ spell.name }}">
+                            <label class="form-check-label fw-bold" for="c_{{ spell.name }}">{{ spell.name }}</label>
+                            <div class="small text-muted">Czas: {{ spell.casting_time }} | 
+                                {% if spell.damage %}Obr: {{ spell.damage.damage_dice }}{% else %}Użytkowe{% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                            <p class="text-muted">Brak dostępnych sztuczek.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card p-3 shadow-sm border-info mb-4">
+                    <h4 class="border-bottom pb-2 text-info">Czary 1. Poziomu (Wybierz {{ allowance.spells }})</h4>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        {% for spell in level1_spells %}
+                        <div class="form-check border-bottom py-2">
+                            <input class="form-check-input cb-spell" type="checkbox" name="spells" value="{{ spell.name }}" id="s_{{ spell.name }}">
+                            <label class="form-check-label fw-bold" for="s_{{ spell.name }}">{{ spell.name }}</label>
+                            <div class="small text-muted">Czas: {{ spell.casting_time }} | 
+                                {% if spell.damage %}Obr: {{ spell.damage.damage_dice }}{% else %}Użytkowe{% endif %}
+                            </div>
+                        </div>
+                        {% empty %}
+                            <p class="text-muted">Brak dostępnych czarów.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if char_class == 'Warlock' %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card p-3 shadow-sm border-dark">
+                    <h4 class="border-bottom pb-2 text-dark">Nieziemskie Inwokacje (Wybierz 2)</h4>
+                    <p class="small text-muted mb-3">Zazwyczaj warlockowie otrzymują inwokacje na 2. poziomie. Zaznacz maksymalnie 2 umiejętności specjalne poniżej.</p>
+                    <div class="row">
+                        {% for inv in invocations_list %}
+                        <div class="col-md-4 mb-3">
+                            <div class="form-check border-bottom h-100 pb-2">
+                                <input class="form-check-input cb-invoc" type="checkbox" name="invocations" value="{{ inv.name }}" id="inv_{{ forloop.counter }}">
+                                <label class="form-check-label fw-bold" for="inv_{{ forloop.counter }}">{{ inv.name }}</label>
+                                <div class="small text-muted mt-1" style="font-size: 0.75rem; line-height: 1.2;">{{ inv.desc }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="mt-2 mb-5">
+            <a href="/wizard/4/" class="btn btn-secondary">< Wstecz</a>
+            <button type="submit" class="btn btn-success float-end btn-lg fw-bold">ZAKOŃCZ I STWÓRZ POSTAĆ</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function applyLimit(checkboxClass, limit) {
+        const checkboxes = document.querySelectorAll('.' + checkboxClass);
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', function() {
+                const checkedCount = document.querySelectorAll('.' + checkboxClass + ':checked').length;
+                if (checkedCount > limit) {
+                    this.checked = false;
+                    alert("Osiągnąłeś maksymalny limit wyborów dla tej kategorii (" + limit + ").");
+                }
+            });
+        });
+    }
+
+    const limitCantrips = parseInt('{{ allowance.cantrips }}') || 0;
+    const limitSpells = parseInt('{{ allowance.spells }}') || 0;
+    
+    applyLimit('cb-cantrip', limitCantrips);
+    applyLimit('cb-spell', limitSpells);
+    
+    {% if char_class == 'Warlock' %}
+    applyLimit('cb-invoc', 2);
+    {% endif %}
+</script>
+</body>
+</html>

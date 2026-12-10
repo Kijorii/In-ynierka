@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+.env
+.vscode/
+.idea/
+*.log
+
+!static/5E_CharacterSheet_Fillable.pdf
+!static/Wampir_Maskarada_karta.pdf

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kompendium V5 - Baza Wiedzy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .v-panel { background-color: #1e1e1e; border: 1px solid #4a0404; border-radius: 10px; padding: 20px; }
+        .v-input { background-color: #141414; border: 1px solid #555; color: #fff; }
+        .v-input:focus { background-color: #141414; border-color: #d32f2f; color: #fff; box-shadow: 0 0 0 0.2rem rgba(211, 47, 47, 0.25); }
+        .nav-pills .nav-link { color: #ccc; font-weight: bold; border: 1px solid #333; margin-right: 5px; margin-bottom: 5px; }
+        .nav-pills .nav-link.active { background-color: #8b0000; border-color: #d32f2f; color: #fff; }
+        .entry-card { background-color: #181818; border-left: 4px solid #d32f2f; border-top: 1px solid #333; border-right: 1px solid #333; border-bottom: 1px solid #333; }
+    </style>
+</head>
+<body class="py-4">
+
+<div class="container" style="max-width: 1200px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-danger pb-3 flex-wrap gap-2">
+        <div>
+            <h1 class="fw-bold text-danger mb-0" style="font-family: serif;">📚 Kompendium Wampir: Maskarada V5</h1>
+            <p class="text-secondary mb-0">Twoja baza klanów, typów drapieżników, dyscyplin, atutów i wad</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/vampire/compendium/export/" class="btn btn-outline-warning btn-sm fw-bold">💾 Kopia zapasowa (JSON)</a>
+            <a href="/vampire/" class="btn btn-outline-light btn-sm fw-bold">◀ Powrót do Hubu V5</a>
+        </div>
+    </div>
+
+    <!-- ZAKŁADKI KATEGORII -->
+    <ul class="nav nav-pills mb-4" id="compendiumTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link {% if active_tab == 'clan' %}active{% endif %}" onclick="selectCategory('clan')" data-bs-toggle="pill" data-bs-target="#tab-clan" type="button">🩸 Klany ({{ entries.clan.count }})</button></li>
+        <li class="nav-item"><button class="nav-link {% if active_tab == 'predator' %}active{% endif %}" onclick="selectCategory('predator')" data-bs-toggle="pill" data-bs-target="#tab-predator" type="button">🐺 Typy Drapieżników ({{ entries.predator.count }})</button></li>
+        <li class="nav-item"><button class="nav-link {% if active_tab == 'discipline' %}active{% endif %}" onclick="selectCategory('discipline')" data-bs-toggle="pill" data-bs-target="#tab-discipline" type="button">✨ Dyscypliny i Moce ({{ entries.discipline.count }})</button></li>
+        <li class="nav-item"><button class="nav-link {% if active_tab == 'merit' %}active{% endif %}" onclick="selectCategory('merit')" data-bs-toggle="pill" data-bs-target="#tab-merit" type="button">⭐ Atuty / Przewagi ({{ entries.merit.count }})</button></li>
+        <li class="nav-item"><button class="nav-link {% if active_tab == 'flaw' %}active{% endif %}" onclick="selectCategory('flaw')" data-bs-toggle="pill" data-bs-target="#tab-flaw" type="button">💀 Wady ({{ entries.flaw.count }})</button></li>
+        <li class="nav-item"><button class="nav-link {% if active_tab == 'loresheet' %}active{% endif %}" onclick="selectCategory('loresheet')" data-bs-toggle="pill" data-bs-target="#tab-loresheet" type="button">📜 Loresheety ({{ entries.loresheet.count }})</button></li>
+    </ul>
+
+    <div class="row g-4">
+        <!-- LEWA KOLUMNA: SZYBKI FORMULARZ WPISYWANIA Z PODRĘCZNIKA -->
+        <div class="col-lg-5">
+            <div class="v-panel sticky-top" style="top: 20px;">
+                <h4 class="text-danger fw-bold mb-3" id="formHeader">+ Dodaj nowy wpis</h4>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    <input type="hidden" name="category" id="categoryInput" value="{{ active_tab }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase" id="lblName">Nazwa *</label>
+                        <input type="text" name="name" id="inpName" class="form-control v-input fw-bold" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase" id="lblSubtitle">Podtytuł / Koszt / Dyscypliny klanowe</label>
+                        <input type="text" name="subtitle" id="inpSubtitle" class="form-control v-input">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase" id="lblMechanics">Mechanika (Klątwa / Bonusy / Koszt krwi / Pula)</label>
+                        <textarea name="mechanics" id="inpMechanics" class="form-control v-input" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase" id="lblDescription">Opis fabularny i szczegóły z podręcznika (opcjonalnie)</label>
+                        <textarea name="description" id="inpDescription" class="form-control v-input" rows="4"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 fw-bold py-2 fs-5 shadow">💾 Zapisz w Bazie SQL</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PRAWA KOLUMNA: LISTA ZAPISANYCH ELEMENTÓW -->
+        <div class="col-lg-7">
+            <div class="v-panel">
+                <div class="mb-3">
+                    <input type="text" id="searchInput" class="form-control v-input" placeholder="🔍 Szukaj po nazwie, mechanice lub opisie..." onkeyup="filterEntries()">
+                </div>
+
+                <div class="tab-content">
+                    {% for cat_key, cat_list in entries.items %}
+                    <div class="tab-pane fade {% if active_tab == cat_key %}show active{% endif %}" id="tab-{{ cat_key }}">
+                        {% for item in cat_list %}
+                        <div class="entry-card rounded p-3 mb-3 entry-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="fw-bold text-danger mb-1">{{ item.name }}</h5>
+                                    {% if item.subtitle %}
+                                    <span class="badge bg-secondary mb-2">{{ item.subtitle }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-outline-light btn-sm"
+                                        onclick="openEditModal('{{ item.id }}', '{{ item.name|escapejs }}', '{{ item.subtitle|escapejs }}', '{{ item.mechanics|escapejs }}', '{{ item.description|escapejs }}')">
+                                        ✏️ Edytuj
+                                    </button>
+                                    <form method="POST" action="/vampire/compendium/delete/{{ item.id }}/" onsubmit="return confirm('Usunąć wpis {{ item.name }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">🗑️</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            {% if item.mechanics %}
+                            <div class="bg-dark p-2 rounded border border-secondary small text-warning mb-2" style="white-space: pre-line;"><strong>Mechanika:</strong> {{ item.mechanics }}</div>
+                            {% endif %}
+
+                            {% if item.description %}
+                            <p class="small text-light mb-0" style="white-space: pre-line;">{{ item.description }}</p>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-secondary py-5">
+                            <p class="fs-5 mb-1">Brak wpisów w tej kategorii.</p>
+                            <small>Użyj formularza po lewej stronie, aby dodać pierwszy element z podręcznika.</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDYCJI WPISU -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-danger">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-danger fw-bold">✏️ Edytuj wpis z Kompendium</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" name="entry_id" id="editEntryId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Nazwa</label>
+                        <input type="text" name="name" id="editName" class="form-control v-input fw-bold" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Podtytuł / Koszt / Poziom</label>
+                        <input type="text" name="subtitle" id="editSubtitle" class="form-control v-input">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Mechanika</label>
+                        <textarea name="mechanics" id="editMechanics" class="form-control v-input" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Opis</label>
+                        <textarea name="description" id="editDescription" class="form-control v-input" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="submit" class="btn btn-danger fw-bold">Zapisz zmiany</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const categoryMeta = {
+        'clan': {
+            title: '+ Dodaj Klan',
+            namePh: 'Np. Ventrue, Brujah, Tremere...',
+            subLbl: 'Dyscypliny Klanowe',
+            subPh: 'Np. Dominacja, Odporność, Prezencja',
+            mechLbl: 'Klątwa Klanowa (Bane) i Kompulsja',
+            mechPh: 'Np. Klątwa: Może pić krew tylko z określonej grupy ofiar...'
+        },
+        'predator': {
+            title: '+ Dodaj Typ Drapieżnika',
+            namePh: 'Np. Syrena, Kocur, Konsensualista, Pijawka...',
+            subLbl: 'Sposób polowania (skrót)',
+            subPh: 'Np. Uwodzenie i intymne sytuacje',
+            mechLbl: 'Bonusy i Wady Drapieżnika',
+            mechPh: 'Np. +1 Specjalizacja (Perswazja lub Przebiegłość), +1 kropka Prezencji lub Odporności, Atut: Piękny wygląd, Wada: Wróg (1)'
+        },
+        'discipline': {
+            title: '+ Dodaj Dyscyplinę lub Moc',
+            namePh: 'Np. Dominacja: Hipnoza, Przyspieszenie: Szybkość...',
+            subLbl: 'Dyscyplina i Poziom Mocy',
+            subPh: 'Np. Dominacja • Poziom 1',
+            mechLbl: 'Koszt Krwi, Pula Kości i Czas Trwania',
+            mechPh: 'Np. Koszt: Darmowe | Pula: Charyzma + Dominacja vs Spryt + Determinacja'
+        },
+        'merit': {
+            title: '+ Dodaj Atut / Przewagę',
+            namePh: 'Np. Posokowiec, Żelazna Gardziel, Sojusznicy...',
+            subLbl: 'Kategoria i Koszt Kropek',
+            subPh: 'Np. Przewaga (Żywienie) • 1-3 kropki',
+            mechLbl: 'Efekt mechaniczny',
+            mechPh: 'Np. +2 kości do wykrywania rezonansu krwi...'
+        },
+        'flaw': {
+            title: '+ Dodaj Wadę',
+            namePh: 'Np. Przynęta na kołek, Klątwa z folkloru, Wybiórcze żerowanie...',
+            subLbl: 'Kategoria i Wartość Kropek',
+            subPh: 'Np. Wada Mityczna • 2 kropki',
+            mechLbl: 'Efekt mechaniczny',
+            mechPh: 'Np. Kołek w sercu wywołuje natychmiastowy paraliż...'
+        },
+        'loresheet': {
+            title: '+ Dodaj Kartę Wiedzy (Loresheet)',
+            namePh: 'Np. Potomek Heleny, Inkwizycja...',
+            subLbl: 'Poziomy (1–5 kropek)',
+            subPh: 'Np. Loresheet • 1–5 kropek',
+            mechLbl: 'Zdolności poszczególnych poziomów',
+            mechPh: 'Np. • (1 kropka): ... •• (2 kropki): ...'
+        }
+    };
+
+    function selectCategory(cat) {
+        document.getElementById('categoryInput').value = cat;
+        const m = categoryMeta[cat];
+        if (m) {
+            document.getElementById('formHeader').innerText = m.title;
+            document.getElementById('inpName').placeholder = m.namePh;
+            document.getElementById('lblSubtitle').innerText = m.subLbl;
+            document.getElementById('inpSubtitle').placeholder = m.subPh;
+            document.getElementById('lblMechanics').innerText = m.mechLbl;
+            document.getElementById('inpMechanics').placeholder = m.mechPh;
+        }
+    }
+
+    function filterEntries() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.entry-item').forEach(card => {
+            card.style.display = card.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+        });
+    }
+
+    function openEditModal(id, name, subtitle, mechanics, description) {
+        document.getElementById('editEntryId').value = id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editSubtitle').value = subtitle;
+        document.getElementById('editMechanics').value = mechanics;
+        document.getElementById('editDescription').value = description;
+        new bootstrap.Modal(document.getElementById('editModal')).show();
+    }
+
+    selectCategory('{{ active_tab }}');
+</script>
+</body>
+</html>

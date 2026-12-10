@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ sheet.name }} - Karta Wampir V5</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: #f8f9fa; font-family: 'Times New Roman', serif; }
+        .v-container { max-width: 1000px; background-color: #1e1e1e; padding: 25px; border-radius: 10px; border: 1px solid #4a0404; box-shadow: 0 0 20px rgba(0,0,0,0.8); margin: 30px auto; }
+        .v-input { background: #161616; border: none; border-bottom: 1px solid #8b0000; color: #fff; width: 100%; border-radius: 2px; padding: 5px 6px; font-family: sans-serif; font-size: 0.9rem; }
+        .v-input:focus { outline: none; border-bottom: 2px solid #ff0000; background: #1a1a1a; }
+        .v-header { text-align: center; border-bottom: 2px solid #8b0000; margin-bottom: 20px; padding-bottom: 10px; }
+        .v-title { letter-spacing: 4px; color: #d32f2f; font-weight: bold; }
+        .v-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid #d32f2f; margin: 0 2px; cursor: pointer; transition: 0.15s; }
+        .v-dot.filled { background-color: #d32f2f; }
+        .v-box { display: inline-flex; justify-content: center; align-items: center; width: 20px; height: 20px; border: 1px solid #d32f2f; margin: 0 2px; cursor: pointer; color: #d32f2f; font-weight: bold; font-family: sans-serif; }
+        .nav-tabs .nav-link { color: #aaa; font-family: sans-serif; font-weight: bold; border: 1px solid #333; margin-right: 4px; }
+        .nav-tabs .nav-link.active { background-color: #8b0000; border-color: #d32f2f; color: #fff; }
+        .section-label { color: #d32f2f; font-weight: bold; text-transform: uppercase; margin-top: 10px; margin-bottom: 4px; font-family: sans-serif; font-size: 0.78rem; }
+        .disc-card { background: #161616; border: 1px solid #3a0808; border-radius: 6px; padding: 10px; }
+    </style>
+</head>
+<body>
+
+<datalist id="clanOptions">
+    {% for c in compendium.clans %}<option value="{{ c.name }}">{{ c.subtitle }}</option>{% endfor %}
+</datalist>
+<datalist id="predatorOptions">
+    {% for p in compendium.predators %}<option value="{{ p.name }}">{{ p.subtitle }}</option>{% endfor %}
+</datalist>
+<datalist id="disciplineOptions">
+    {% for d in compendium.disciplines %}<option value="{{ d.name }}">{{ d.subtitle }}</option>{% endfor %}
+</datalist>
+<datalist id="powerOptions">
+    {% for p in compendium.powers %}<option value="{{ p.name }}">{{ p.subtitle }}</option>{% endfor %}
+</datalist>
+<datalist id="traitOptions">
+    {% for t in compendium.traits %}<option value="{{ t.name }}">{{ t.get_category_display }} • {{ t.subtitle }}</option>{% endfor %}
+</datalist>
+
+<div class="v-container">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <a href="/dashboard/" class="btn btn-outline-light btn-sm fw-bold">◀ Lista Postaci</a>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-info btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#compendiumRefModal">📖 Baza Wiedzy (Opisy)</button>
+            <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="document.getElementById('vampForm').submit()">🩸 ZAPISZ KARTĘ</button>
+            <a href="/vampire/export_pdf/{{ sheet.id }}/" class="btn btn-warning btn-sm fw-bold text-dark" target="_blank">📄 Pobierz PDF do druku</a>
+        </div>
+    </div>
+
+    <div class="v-header">
+        <h1 class="v-title mb-0">WAMPIR</h1>
+        <h6 class="text-secondary mb-0" style="letter-spacing: 8px;">MASKARADA V5</h6>
+    </div>
+
+    <form method="POST" id="vampForm">
+        {% csrf_token %}
+
+        <ul class="nav nav-tabs justify-content-center mb-4 border-0" id="vampTabs">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-profil" type="button">1. Profil i Atrybuty</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-skills" type="button">2. Umiejętności</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dyscypliny" type="button">3. Dyscypliny i Moce</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-strona2" type="button">4. Atuty, Krew i Historia</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dice" type="button">🎲 Kości V5</button></li>
+        </ul>
+
+        <div class="tab-content">
+            
+            <!-- ZAKŁADKA 1: PROFIL, ATRYBUTY I STAN -->
+            <div class="tab-pane fade show active" id="tab-profil">
+                <div class="row g-2 mb-4">
+                    <div class="col-md-4"><div class="section-label">Imię</div><input type="text" name="text_Imię" class="v-input fw-bold" value="{{ sheet.name }}"></div>
+                    <div class="col-md-4"><div class="section-label">Koncepcja</div><input type="text" name="text_Koncepcja" class="v-input" value="{{ sheet.concept }}"></div>
+                    <div class="col-md-4"><div class="section-label">Drapieżnik</div><input type="text" name="text_Drapieżnik" list="predatorOptions" class="v-input" value="{{ sheet.predator }}" placeholder="Wybierz z bazy lub wpisz..."></div>
+                    
+                    <div class="col-md-4"><div class="section-label">Kronika</div><input type="text" name="text_Kronika" class="v-input" value="{{ sheet.chronicle }}"></div>
+                    <div class="col-md-4"><div class="section-label">Ambicje</div><input type="text" name="text_Ambicje" class="v-input" value="{{ sheet.ambitions }}"></div>
+                    <div class="col-md-4"><div class="section-label">Klan</div><input type="text" name="text_Klan" list="clanOptions" class="v-input" value="{{ sheet.clan }}" placeholder="Wybierz z bazy lub wpisz..."></div>
+                    
+                    <div class="col-md-4"><div class="section-label">Stwórca</div><input type="text" name="text_Stwórca" class="v-input" value="{{ sheet.sire }}"></div>
+                    <div class="col-md-4"><div class="section-label">Pragnienia</div><input type="text" name="text_Pragnienia" class="v-input" value="{{ sheet.desires }}"></div>
+                    <div class="col-md-4"><div class="section-label">Pokolenie</div><input type="text" name="text_Pokolenie" class="v-input" value="{{ sheet.generation }}"></div>
+                </div>
+
+                <hr class="border-danger">
+                <h5 class="text-danger fw-bold text-center mb-3">ATRYBUTY</h5>
+                <div class="row text-center mb-4">
+                    <div class="col-4">
+                        <div class="text-secondary small fw-bold mb-2">FIZYCZNE</div>
+                        {% for attr in attr_phys %}
+                        <div class="mb-2">
+                            <div class="small">{{ attr.name }}</div>
+                            <input type="hidden" name="dot_{{ attr.name }}" id="val_{{ attr.name }}" value="{{ attr.val }}">
+                            <div id="dots_{{ attr.name }}">
+                                {% for i in "12345"|make_list %}<span class="v-dot" id="dot_{{ attr.name }}_{{ i }}" onclick="setDot('{{ attr.name }}', {{ i }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-4">
+                        <div class="text-secondary small fw-bold mb-2">SPOŁECZNE</div>
+                        {% for attr in attr_soc %}
+                        <div class="mb-2">
+                            <div class="small">{{ attr.name }}</div>
+                            <input type="hidden" name="dot_{{ attr.name }}" id="val_{{ attr.name }}" value="{{ attr.val }}">
+                            <div id="dots_{{ attr.name }}">
+                                {% for i in "12345"|make_list %}<span class="v-dot" id="dot_{{ attr.name }}_{{ i }}" onclick="setDot('{{ attr.name }}', {{ i }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-4">
+                        <div class="text-secondary small fw-bold mb-2">UMYSŁOWE</div>
+                        {% for attr in attr_men %}
+                        <div class="mb-2">
+                            <div class="small">{{ attr.name }}</div>
+                            <input type="hidden" name="dot_{{ attr.name }}" id="val_{{ attr.name }}" value="{{ attr.val }}">
+                            <div id="dots_{{ attr.name }}">
+                                {% for i in "12345"|make_list %}<span class="v-dot" id="dot_{{ attr.name }}_{{ i }}" onclick="setDot('{{ attr.name }}', {{ i }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <hr class="border-danger">
+                <div class="row text-center g-3">
+                    <div class="col-md-6">
+                        <h6 class="text-uppercase text-danger mb-1">Zdrowie (Kondycja + 3)</h6>
+                        <div class="d-flex justify-content-center align-items-center mb-1">
+                            <button type="button" class="btn btn-sm btn-dark text-danger py-0" onclick="changeMod('dot_zdrowie_mod', -1)">-</button>
+                            <input type="hidden" name="dot_zdrowie_mod" id="dot_zdrowie_mod" value="{{ sheet.health_mod }}">
+                            <span class="small mx-2 text-secondary">Modyfikator</span>
+                            <button type="button" class="btn btn-sm btn-dark text-danger py-0" onclick="changeMod('dot_zdrowie_mod', 1)">+</button>
+                        </div>
+                        <div id="track_Zdrowie"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-uppercase text-danger mb-1">Siła Woli (Opanowanie + Determinacja)</h6>
+                        <div class="d-flex justify-content-center align-items-center mb-1">
+                            <button type="button" class="btn btn-sm btn-dark text-danger py-0" onclick="changeMod('dot_silaWoli_mod', -1)">-</button>
+                            <input type="hidden" name="dot_silaWoli_mod" id="dot_silaWoli_mod" value="{{ sheet.willpower_mod }}">
+                            <span class="small mx-2 text-secondary">Modyfikator</span>
+                            <button type="button" class="btn btn-sm btn-dark text-danger py-0" onclick="changeMod('dot_silaWoli_mod', 1)">+</button>
+                        </div>
+                        <div id="track_SilaWoli"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-label">Rezonans</div>
+                        <input type="text" name="text_Rezonans" class="v-input text-center" value="{{ sheet.resonance }}">
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-label">Głód</div>
+                        <input type="hidden" name="dot_Glod" id="val_Glod" value="{{ sheet.hunger }}">
+                        <div id="dots_Glod">
+                            {% for i in "12345"|make_list %}<span class="v-dot" id="dot_Glod_{{ i }}" onclick="setDot('Glod', {{ i }}, 5)"></span>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-label">Człowieczeństwo</div>
+                        <input type="hidden" name="dot_Czlowieczenstwo" id="val_Czlowieczenstwo" value="{{ sheet.humanity }}">
+                        <div id="dots_Czlowieczenstwo">
+                            {% for i in "0123456789"|make_list %}<span class="v-dot" id="dot_Czlowieczenstwo_{{ forloop.counter }}" onclick="setDot('Czlowieczenstwo', {{ forloop.counter }}, 10)"></span>{% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZAKŁADKA 2: UMIEJĘTNOŚCI -->
+            <div class="tab-pane fade" id="tab-skills">
+                <h5 class="text-danger fw-bold text-center mb-3">UMIEJĘTNOŚCI I SPECJALIZACJE</h5>
+                <div class="row text-center font-sans">
+                    <div class="col-md-4">
+                        <div class="text-secondary small fw-bold mb-2">FIZYCZNE</div>
+                        {% for skill in skills_phys %}
+                        <div class="mb-2 pb-1 border-bottom border-dark">
+                            <div class="small fw-bold">{{ skill.name }}</div>
+                            <input type="text" name="text_{{ skill.name }}_spec" class="v-input text-center text-warning py-0 border-0" style="font-size: 0.72rem;" placeholder="specjalizacja..." value="{{ skill.spec }}">
+                            <input type="hidden" name="dot_{{ skill.name }}" id="val_{{ skill.name }}" value="{{ skill.val }}">
+                            <div id="dots_{{ skill.name }}">
+                                {% for i in "12345"|make_list %}<span class="v-dot" id="dot_{{ skill.name }}_{{ i }}" onclick="setDot('{{ skill.name }}', {{ i }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-secondary small fw-bold mb-2">SPOŁECZNE</div>
+                        {% for skill in skills_soc %}
+                        <div class="mb-2 pb-1 border-bottom border-dark">
+                            <div class="small fw-bold">{{ skill.name }}</div>
+                            <input type="text" name="text_{{ skill.name }}_spec" class="v-input text-center text-warning py-0 border-0" style="font-size: 0.72rem;" placeholder="specjalizacja..." value="{{ skill.spec }}">
+                            <input type="hidden" name="dot_{{ skill.name }}" id="val_{{ skill.name }}" value="{{ skill.val }}">
+                            <div id="dots_{{ skill.name }}">
+                                {% for i in "12345"|make_list %}<span class="v-dot" id="dot_{{ skill.name }}_{{ i }}" onclick="setDot('{{ skill.name }}', {{ i }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-secondary small fw-bold mb-2">UMYSŁOWE</div>
+                        {% for skill in skills_men %}
+                        <div class="mb-2 pb-1 border-bottom border-dark">
+                            <div class="small fw-bold">{{ skill.name }}</div>
+                            <input type="text" name="text_{{ skill.name }}_spec" class="v-input text-center text-warning py-0 border-0" style="font-size: 0.72rem;" placeholder="specjalizacja..." value="{{ skill.spec }}">
+                            <input type="hidden" name="dot_{{ skill.name }}" id="val_{{ skill.name }}" value="{{ skill.val }}">
+                            <div id="dots_{{ skill.name }}">
+                                {% for i in "12345"|make_list %}<span class="v-dot" id="dot_{{ skill.name }}_{{ i }}" onclick="setDot('{{ skill.name }}', {{ i }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZAKŁADKA 3: DYSCYPLINY I MOCE -->
+            <div class="tab-pane fade" id="tab-dyscypliny">
+                <h5 class="text-danger fw-bold text-center mb-3">DYSCYPLINY I MOCE KRWI</h5>
+                <div class="row g-3">
+                    {% for d in disciplines %}
+                    <div class="col-md-4">
+                        <div class="disc-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <input type="text" name="text_dysc_{{ forloop.counter0 }}" list="disciplineOptions" class="v-input fw-bold text-danger me-2" placeholder="Dyscyplina {{ forloop.counter }}..." value="{{ d.name }}">
+                                <input type="hidden" name="dot_dysc_{{ forloop.counter0 }}" id="val_dysc_{{ forloop.counter0 }}" value="{{ d.level }}">
+                                <div id="dots_dysc_{{ forloop.counter0 }}" style="white-space: nowrap;">
+                                    {% for idx in "12345"|make_list %}<span class="v-dot" id="dot_dysc_{{ forloop.parentloop.counter0 }}_{{ idx }}" onclick="setDot('dysc_{{ forloop.parentloop.counter0 }}', {{ idx }}, 5)"></span>{% endfor %}
+                                </div>
+                            </div>
+                            {% for pow in d.powers %}
+                            <input type="text" name="text_dysc_{{ forloop.parentloop.counter0 }}_pow_{{ forloop.counter0 }}" list="powerOptions" class="v-input mb-1 small" placeholder="Moc {{ forloop.counter }}..." value="{{ pow }}">
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ZAKŁADKA 4: STRONA 2 ARKUSZA PDF -->
+            <div class="tab-pane fade" id="tab-strona2">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="section-label">Założenia Kroniki</div>
+                        <textarea name="text_ZalozeniaKroniki" class="v-input" rows="3">{{ sheet.chronicle_tenets }}</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-label">Probierze i Przekonania</div>
+                        <textarea name="text_Probierze" class="v-input" rows="3">{{ sheet.touchstones }}</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-label">Klątwa Klanowa</div>
+                        <textarea name="text_KlatwaKlanowa" class="v-input" rows="3">{{ sheet.clan_bane }}</textarea>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="text-danger fw-bold text-uppercase">Atuty i Wady (11 pozycji)</h6>
+                        {% for mf in merits_flaws %}
+                        <div class="d-flex align-items-center mb-1">
+                            <input type="text" name="text_mf_{{ forloop.counter0 }}" list="traitOptions" class="v-input me-2" placeholder="Atut / Wada / Loresheet..." value="{{ mf.name }}">
+                            <input type="hidden" name="dot_mf_{{ forloop.counter0 }}" id="val_mf_{{ forloop.counter0 }}" value="{{ mf.level }}">
+                            <div id="dots_mf_{{ forloop.counter0 }}" style="white-space: nowrap;">
+                                {% for idx in "12345"|make_list %}<span class="v-dot" id="dot_mf_{{ forloop.parentloop.counter0 }}_{{ idx }}" onclick="setDot('mf_{{ forloop.parentloop.counter0 }}', {{ idx }}, 5)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="section-label mt-4">Notatki</div>
+                        <textarea name="text_Notatki" class="v-input" rows="6">{{ sheet.notes }}</textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="text-danger fw-bold text-uppercase text-center">Moc Krwi</h6>
+                        <div class="text-center mb-2">
+                            <input type="hidden" name="dot_MocKrwi" id="val_MocKrwi" value="{{ sheet.blood_potency }}">
+                            <div id="dots_MocKrwi">
+                                {% for i in "0123456789"|make_list %}<span class="v-dot" id="dot_MocKrwi_{{ forloop.counter }}" onclick="setDot('MocKrwi', {{ forloop.counter }}, 10)"></span>{% endfor %}
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><div class="section-label">Napływ krwi</div><input type="text" name="text_NaplywKrwi" class="v-input" value="{{ sheet.blood_surge }}"></div>
+                            <div class="col-6"><div class="section-label">Wartość leczenia</div><input type="text" name="text_WartoscLeczenia" class="v-input" value="{{ sheet.mend_amount }}"></div>
+                            <div class="col-6"><div class="section-label">Bonus mocy</div><input type="text" name="text_BonusMocy" class="v-input" value="{{ sheet.power_bonus }}"></div>
+                            <div class="col-6"><div class="section-label">Przerzut pobudzenia</div><input type="text" name="text_PrzerzutPobudzenia" class="v-input" value="{{ sheet.rouse_reroll }}"></div>
+                            <div class="col-6"><div class="section-label">Kara dot. żerowania</div><input type="text" name="text_KaraZerowania" class="v-input" value="{{ sheet.feeding_penalty }}"></div>
+                            <div class="col-6"><div class="section-label">Siła klątwy</div><input type="text" name="text_SilaKlatwy" class="v-input" value="{{ sheet.bane_severity }}"></div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><div class="section-label">Suma doświadczenia</div><input type="text" name="text_SumaDosw" class="v-input" value="{{ sheet.total_exp }}"></div>
+                            <div class="col-6"><div class="section-label">Wydane doświadczenie</div><input type="text" name="text_WydaneDosw" class="v-input" value="{{ sheet.spent_exp }}"></div>
+                            <div class="col-6"><div class="section-label">Prawdziwy wiek</div><input type="text" name="text_PrawdziwyWiek" class="v-input" value="{{ sheet.true_age }}"></div>
+                            <div class="col-6"><div class="section-label">Pozorny wiek</div><input type="text" name="text_PozornyWiek" class="v-input" value="{{ sheet.apparent_age }}"></div>
+                            <div class="col-6"><div class="section-label">Data urodzenia</div><input type="text" name="text_DataUrodzenia" class="v-input" value="{{ sheet.birth_date }}"></div>
+                            <div class="col-6"><div class="section-label">Data śmierci</div><input type="text" name="text_DataSmierci" class="v-input" value="{{ sheet.death_date }}"></div>
+                        </div>
+
+                        <div class="section-label">Wygląd</div>
+                        <textarea name="text_Wyglad" class="v-input" rows="2">{{ sheet.appearance }}</textarea>
+                        <div class="section-label">Wyróżniające cechy</div>
+                        <textarea name="text_WyrozniajaceCechy" class="v-input" rows="2">{{ sheet.distinguishing_features }}</textarea>
+                        <div class="section-label">Historia</div>
+                        <textarea name="text_Historia" class="v-input" rows="4">{{ sheet.history }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ZAKŁADKA 5: KOŚCI V5 -->
+            <div class="tab-pane fade text-center" id="tab-dice">
+                <h3 class="text-danger fw-bold mt-3 mb-4">WIRTUALNY RZUTNIK (V5)</h3>
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-5 bg-dark p-4 rounded border border-danger">
+                        <label class="text-uppercase text-secondary small">Wielkość Puli (Zwykłe + Głód):</label>
+                        <div class="d-flex justify-content-center align-items-center mt-2">
+                            <button type="button" class="btn btn-outline-danger fs-4 py-0" onclick="changeDice('poolInput', -1)">-</button>
+                            <input type="text" id="poolInput" class="form-control bg-transparent text-white text-center border-0 fs-2 fw-bold w-25 mx-2" value="4" readonly>
+                            <button type="button" class="btn btn-outline-danger fs-4 py-0" onclick="changeDice('poolInput', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-danger btn-lg w-50 fw-bold py-3 fs-4 shadow" onclick="rollVampire()">🩸 RZUĆ KOŚĆMI</button>
+                <div id="vampireDiceResultArea" class="mt-5 p-4 border border-secondary rounded" style="display: none; background-color: #1a1a1a;">
+                    <div id="vampireDiceContainer" class="mb-4"></div>
+                    <h2 id="vampireSuccesses" class="fw-bold text-white mb-2"></h2>
+                    <h4 id="vampireSpecialMsg" class="fw-bold text-danger"></h4>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- MODAL PODGLĄDU OPISÓW Z BAZY SQLITE (/admin/) -->
+<div class="modal fade" id="compendiumRefModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content bg-dark text-light border-danger" style="font-family: sans-serif;">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-danger fw-bold">📖 Baza Wiedzy Wampir V5 (Opisy z podręcznika)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-danger fw-bold border-bottom border-secondary pb-1">Klany</h6>
+                {% for c in compendium.clans %}
+                <div class="mb-2 p-2 bg-black rounded border border-secondary">
+                    <strong>{{ c.name }}</strong> <span class="badge bg-secondary">{{ c.subtitle }}</span>
+                    <div class="small text-warning mt-1">{{ c.mechanics }}</div>
+                    <div class="small text-light mt-1">{{ c.description }}</div>
+                </div>
+                {% empty %}<p class="small text-muted">Brak wpisów (dodaj je w panelu /admin/).</p>{% endfor %}
+
+                <h6 class="text-danger fw-bold border-bottom border-secondary pb-1 mt-3">Typy Drapieżników</h6>
+                {% for p in compendium.predators %}
+                <div class="mb-2 p-2 bg-black rounded border border-secondary">
+                    <strong>{{ p.name }}</strong>
+                    <div class="small text-warning mt-1">{{ p.mechanics }}</div>
+                    <div class="small text-light mt-1">{{ p.description }}</div>
+                </div>
+                {% empty %}<p class="small text-muted">Brak wpisów.</p>{% endfor %}
+
+                <h6 class="text-danger fw-bold border-bottom border-secondary pb-1 mt-3">Dyscypliny i Moce</h6>
+                {% for d in compendium.disciplines %}
+                <div class="mb-2 p-2 bg-black rounded border border-secondary">
+                    <strong>{{ d.name }}</strong> <span class="badge bg-secondary">{{ d.subtitle }}</span>
+                    <div class="small text-warning mt-1">{{ d.mechanics }}</div>
+                    <div class="small text-light mt-1">{{ d.description }}</div>
+                </div>
+                {% endfor %}
+                {% for pw in compendium.powers %}
+                <div class="mb-2 p-2 bg-black rounded border border-secondary">
+                    <strong>{{ pw.name }}</strong> <span class="badge bg-danger">{{ pw.subtitle }}</span>
+                    <div class="small text-warning mt-1">{{ pw.mechanics }}</div>
+                    <div class="small text-light mt-1">{{ pw.description }}</div>
+                </div>
+                {% endfor %}
+
+                <h6 class="text-danger fw-bold border-bottom border-secondary pb-1 mt-3">Atuty, Wady i Loresheety</h6>
+                {% for t in compendium.traits %}
+                <div class="mb-2 p-2 bg-black rounded border border-secondary">
+                    <strong>{{ t.name }}</strong> <span class="badge bg-secondary">{{ t.get_category_display }} • {{ t.subtitle }}</span>
+                    <div class="small text-warning mt-1">{{ t.mechanics }}</div>
+                    <div class="small text-light mt-1">{{ t.description }}</div>
+                </div>
+                {% empty %}<p class="small text-muted">Brak wpisów.</p>{% endfor %}
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Zamknij</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function setDot(key, val, maxDots) {
+        let current = parseInt(document.getElementById('val_' + key).value) || 0;
+        let newVal = (current === val) ? val - 1 : val;
+        document.getElementById('val_' + key).value = newVal;
+        for(let i=1; i<=maxDots; i++) {
+            let dot = document.getElementById('dot_' + key + '_' + i);
+            if(dot) {
+                if(i <= newVal) dot.classList.add('filled');
+                else dot.classList.remove('filled');
+            }
+        }
+        updateVitals();
+    }
+
+    function initDots() {
+        document.querySelectorAll('input[type="hidden"][id^="val_"]').forEach(inp => {
+            let key = inp.id.replace('val_', '');
+            let val = parseInt(inp.value) || 0;
+            let container = document.getElementById('dots_' + key);
+            if(container) {
+                let maxDots = container.children.length;
+                for(let i=1; i<=maxDots; i++) {
+                    let dot = document.getElementById('dot_' + key + '_' + i);
+                    if(dot && i <= val) dot.classList.add('filled');
+                }
+            }
+        });
+    }
+
+    function toggleBox(key) {
+        let el = document.getElementById('ui_' + key);
+        let inp = document.getElementById(key);
+        let val = parseInt(inp.value) || 0;
+        let newVal = (val + 1) % 3;
+        inp.value = newVal;
+        boxStates[key] = newVal;
+        el.innerText = newVal === 0 ? '' : (newVal === 1 ? '/' : 'X');
+    }
+
+    function changeMod(id, delta) {
+        let inp = document.getElementById(id);
+        inp.value = (parseInt(inp.value) || 0) + delta;
+        updateVitals();
+    }
+
+    const boxStates = {
+        {% for key, val in all_boxes.items %}
+        "{{ key }}": {{ val }},
+        {% endfor %}
+    };
+
+    function renderBoxes(label, maxBoxes) {
+        let container = document.getElementById('track_' + label);
+        let html = '';
+        for(let i=1; i<=maxBoxes; i++) {
+            let key = 'dot_' + label + '_box_' + i;
+            let val = boxStates[key] || 0;
+            let symbol = val === 0 ? '' : (val === 1 ? '/' : 'X');
+            html += `<input type="hidden" name="${key}" id="${key}" value="${val}">`;
+            html += `<span class="v-box" onclick="toggleBox('${key}')" id="ui_${key}">${symbol}</span>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function updateVitals() {
+        let stam = parseInt(document.getElementById('val_Kondycja').value) || 1;
+        let h_mod = parseInt(document.getElementById('dot_zdrowie_mod').value) || 0;
+        renderBoxes('Zdrowie', Math.max(1, stam + 3 + h_mod));
+
+        let com = parseInt(document.getElementById('val_Opanowanie').value) || 1;
+        let res = parseInt(document.getElementById('val_Determinacja').value) || 1;
+        let w_mod = parseInt(document.getElementById('dot_silaWoli_mod').value) || 0;
+        renderBoxes('SilaWoli', Math.max(1, com + res + w_mod));
+    }
+
+    window.onload = function() { initDots(); updateVitals(); };
+
+    function changeDice(id, delta) {
+        let el = document.getElementById(id);
+        el.value = Math.max(1, parseInt(el.value) + delta);
+    }
+
+    function rollVampire() {
+        let pool = parseInt(document.getElementById('poolInput').value) || 1;
+        let hunger = parseInt(document.getElementById('val_Glod').value) || 0;
+        let normalDice = Math.max(0, pool - hunger);
+        let hungerDice = Math.min(pool, Math.max(0, hunger));
+        let tens = 0, normal = 0, hTens = 0, hOnes = 0, html = '';
+
+        for(let i=0; i<normalDice; i++) {
+            let d = Math.floor(Math.random()*10)+1;
+            if(d===10) tens++; else if(d>=6) normal++;
+            let cClass = d===10 ? 'text-success' : (d>=6 ? 'text-white' : 'text-secondary');
+            html += `<div class="d-inline-block px-3 py-2 m-1 border border-secondary rounded bg-dark fs-3 fw-bold ${cClass}">${d}</div>`;
+        }
+        for(let i=0; i<hungerDice; i++) {
+            let d = Math.floor(Math.random()*10)+1;
+            if(d===10) hTens++; else if(d===1) hOnes++; else if(d>=6) normal++;
+            let cClass = d===10 ? 'text-warning' : (d===1 ? 'text-black' : (d>=6 ? 'text-white' : 'text-dark'));
+            let bgClass = d===10 || d===1 ? 'bg-danger' : 'bg-danger bg-opacity-50';
+            html += `<div class="d-inline-block px-3 py-2 m-1 border border-danger rounded fs-3 fw-bold ${bgClass} ${cClass}">${d}</div>`;
+        }
+
+        let totalTens = tens + hTens;
+        let crits = Math.floor(totalTens / 2);
+        let successes = normal + totalTens + (crits * 2);
+        let msg = (crits > 0 && hTens > 0) ? "MESSY CRITICAL! (Krwawy Krytyk) 💥" : ((successes === 0 && hOnes > 0) ? "BESTIAL FAILURE! (Bestialska Porażka) 🐺" : "");
+
+        document.getElementById('vampireDiceContainer').innerHTML = html;
+        document.getElementById('vampireSuccesses').innerText = successes + " SUKCESÓW";
+        document.getElementById('vampireSpecialMsg').innerText = msg;
+        document.getElementById('vampireDiceResultArea').style.display = 'block';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div style="background: #1e1e24; color: #fff; padding: 18px 22px; border-radius: 8px; margin-bottom: 24px; border-left: 6px solid #d32f2f; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h2 style="margin: 0 0 6px 0; color: #fff; font-size: 18px;">🛠️ Narzędzie Bazy Danych RPG (SQLite)</h2>
+        <p style="margin: 0; color: #ccc; font-size: 13px;">Wybierz system (D&D 5e lub Wampir: Maskarada V5) i dodaj przedmioty, czary, rasy, klany, typy drapieżników, dyscypliny, atuty oraz ich opisy.</p>
+    </div>
+    <a href="/admin/compendium-builder/" style="background: #d32f2f; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px;">
+        + Otwórz Kreator Bazy Wiedzy
+    </a>
+</div>
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <div style="margin-bottom: 20px;">
+        <a href="/admin/" class="button">◀ Powrót do Panelu Administratora</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start;">
+        
+        <!-- FORMULARZ DODAWANIA -->
+        <div style="background: var(--body-bg, #fff); border: 1px solid var(--hairline-color, #ccc); border-radius: 8px; padding: 20px;">
+            <h2 style="margin-top: 0;">Dodaj nowy element do bazy SQLite</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- WYBÓR SYSTEMU -->
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 6px;">1. Wybierz System RPG:</label>
+                    <select name="system" id="systemSelect" onchange="onSystemChange()" style="width: 100%; padding: 8px; font-size: 14px; font-weight: bold;">
+                        <option value="vampire" {% if selected_system == 'vampire' %}selected{% endif %}>🩸 Wampir: Maskarada V5</option>
+                        <option value="dnd" {% if selected_system == 'dnd' %}selected{% endif %}>🐉 Dungeons & Dragons 5e</option>
+                    </select>
+                </div>
+
+                <!-- WYBÓR KATEGORII -->
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 6px;">2. Wybierz Kategorię:</label>
+                    <select name="category" id="categorySelect" onchange="updateFieldHints()" style="width: 100%; padding: 8px; font-size: 14px;">
+                    </select>
+                </div>
+
+                <!-- NAZWA -->
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 6px;" id="lblName">3. Nazwa *</label>
+                    <input type="text" name="name" id="inpName" required autofocus style="width: 100%; padding: 8px; box-sizing: border-box;">
+                </div>
+
+                <!-- PARAMETR GŁÓWNY / PODTYTUŁ -->
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 6px;" id="lblSubtitle">4. Podtytuł / Parametr</label>
+                    <input type="text" name="subtitle" id="inpSubtitle" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                    <small id="hintSubtitle" style="color: #666; display: block; margin-top: 4px;"></small>
+                </div>
+
+                <!-- MECHANIKA -->
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 6px;" id="lblMechanics">5. Mechanika / Statystyki</label>
+                    <textarea name="mechanics" id="inpMechanics" rows="3" style="width: 100%; padding: 8px; box-sizing: border-box;"></textarea>
+                    <small id="hintMechanics" style="color: #666; display: block; margin-top: 4px;"></small>
+                </div>
+
+                <!-- OPIS -->
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 6px;">6. Opis fabularny i szczegóły (opcjonalnie)</label>
+                    <textarea name="description" id="inpDescription" rows="5" placeholder="Przepisz treść opisu z podręcznika lub PDF..." style="width: 100%; padding: 8px; box-sizing: border-box;"></textarea>
+                </div>
+
+                <button type="submit" class="default" style="width: 100%; padding: 12px; font-size: 15px; font-weight: bold; cursor: pointer;">
+                    💾 Zapisz element w bazie SQLite
+                </button>
+            </form>
+        </div>
+
+        <!-- OSTATNIO DODANE ELEMENTY -->
+        <div style="background: var(--body-bg, #fff); border: 1px solid var(--hairline-color, #ccc); border-radius: 8px; padding: 20px;">
+            <h3 style="margin-top: 0;">Ostatnio dodane: Wampir V5</h3>
+            <ul style="padding-left: 18px; margin-bottom: 20px;">
+                {% for item in recent_vampire %}
+                <li style="margin-bottom: 6px;">
+                    <strong>{{ item.name }}</strong> <span style="color: #888;">({{ item.get_category_display }})</span>
+                    <a href="/admin/sheets/vampirecompendiumentry/{{ item.id }}/change/" style="margin-left: 6px; font-size: 12px;">[Edytuj]</a>
+                </li>
+                {% empty %}
+                <li style="color: #888;">Brak wpisów w bazie Wampira.</li>
+                {% endfor %}
+            </ul>
+            <a href="/admin/sheets/vampirecompendiumentry/" class="button">Zobacz wszystkie wpisy Wampira ➔</a>
+
+            <hr style="margin: 24px 0;">
+
+            <h3>Ostatnio dodane: D&D 5e</h3>
+            <ul style="padding-left: 18px; margin-bottom: 20px;">
+                {% for item in recent_dnd %}
+                <li style="margin-bottom: 6px;">
+                    <strong>{{ item.name }}</strong> <span style="color: #888;">({{ item.get_category_display }})</span>
+                    <a href="/admin/sheets/dndcompendiumentry/{{ item.id }}/change/" style="margin-left: 6px; font-size: 12px;">[Edytuj]</a>
+                </li>
+                {% empty %}
+                <li style="color: #888;">Brak wpisów w bazie D&D 5e.</li>
+                {% endfor %}
+            </ul>
+            <a href="/admin/sheets/dndcompendiumentry/" class="button">Zobacz wszystkie wpisy D&D 5e ➔</a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const categoriesBySystem = {
+        'vampire': [
+            { val: 'clan', label: 'Klan', sub: 'Dyscypliny klanowe (np. Dominacja, Odporność, Prezencja)', mech: 'Klątwa klanowa (Bane) i Kompulsja' },
+            { val: 'predator', label: 'Typ Drapieżnika', sub: 'Skrót stylu polowania', mech: 'Bonusy do specjalizacji, dyscyplin, atutów i wad' },
+            { val: 'discipline', label: 'Dyscyplina', sub: 'Kategoria dyscypliny (np. Fizyczna / Mentalna)', mech: 'Ogólne zasady działania dyscypliny' },
+            { val: 'power', label: 'Moc Dyscypliny', sub: 'Dyscyplina i Poziom (np. Dominacja • Poziom 1)', mech: 'Koszt krwi (Test pobudzenia), Pula kości, Czas trwania' },
+            { val: 'merit', label: 'Atut / Przewaga', sub: 'Kategoria i koszt kropek (np. Żywienie • 2 kropki)', mech: 'Efekt mechaniczny przewagi' },
+            { val: 'flaw', label: 'Wada', sub: 'Kategoria i wartość kropek (np. Wada Mityczna • 2 kropki)', mech: 'Efekt mechaniczny wady' },
+            { val: 'loresheet', label: 'Karta Wiedzy (Loresheet)', sub: 'Poziomy (1–5 kropek)', mech: 'Zdolności poszczególnych poziomów od • do •••••' }
+        ],
+        'dnd': [
+            { val: 'weapon', label: 'Broń (Weapon)', sub: 'Obrażenia i typ (np. 1d8 slashing)', mech: 'Właściwości i waga w lbs (np. Finesse, Light | 2)' },
+            { val: 'armor', label: 'Pancerz / Tarcza (Armor)', sub: 'Kategoria i bazowe AC (np. Medium | 14)', mech: 'Wymagana Siła, utrudnienie w skradaniu, waga w lbs' },
+            { val: 'gear', label: 'Przedmiot / Ekwipunek (Gear)', sub: 'Typ przedmiotu (np. Mikstura, Narzędzia)', mech: 'Waga w lbs oraz działanie' },
+            { val: 'spell', label: 'Czar / Sztuczka (Spell)', sub: 'Poziom i klasy (np. Poziom 1 | Wizard, Sorcerer)', mech: 'Czas rzucania, zasięg, obrażenia (np. 3d6 fire)' },
+            { val: 'race', label: 'Rasa (Race)', sub: 'Szybkość i rozmiar (np. 30 ft. | Średni)', mech: 'Premie do atrybutów i cechy rasowe' },
+            { val: 'class', label: 'Klasa (Class)', sub: 'Kość Wytrzymałości (np. 10)', mech: 'Biegłości w rzutach obronnych, broniach i pancerzach' },
+            { val: 'background', label: 'Pochodzenie (Background)', sub: 'Nazwa zdolności pochodzenia', mech: 'Biegłości w umiejętnościach i ekwipunek startowy' },
+            { val: 'feat', label: 'Atut (Feat)', sub: 'Wymagania (opcjonalnie)', mech: 'Zasady i bonusy atutu' }
+        ]
+    };
+
+    const initialCat = "{{ selected_category }}";
+
+    function onSystemChange(preserveCat = false) {
+        const sys = document.getElementById('systemSelect').value;
+        const catSel = document.getElementById('categorySelect');
+        catSel.innerHTML = '';
+        categoriesBySystem[sys].forEach(c => {
+            const opt = new Option(c.label, c.val);
+            if (preserveCat && c.val === initialCat) opt.selected = true;
+            catSel.add(opt);
+        });
+        updateFieldHints();
+    }
+
+    function updateFieldHints() {
+        const sys = document.getElementById('systemSelect').value;
+        const cat = document.getElementById('categorySelect').value;
+        const meta = categoriesBySystem[sys].find(x => x.val === cat);
+        if (meta) {
+            document.getElementById('hintSubtitle').innerText = "Wskazówka: " + meta.sub;
+            document.getElementById('hintMechanics').innerText = "Wskazówka: " + meta.mech;
+        }
+    }
+
+    onSystemChange(true);
+</script>
+{% endblock %}
